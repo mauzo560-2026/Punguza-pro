@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>JOS PUNGUZA PRO — DR. REVO</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Montserrat:wght@300;400;600;700;800&family=Oswald:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══ TOKENS ═══ */
+:root{
+  --g:#27ae60;--gd:#1a7a42;--gp:#0f5230;--gl:#2ecc71;--gpale:#d5f5e3;
+  --gold:#d4af37;--gl2:#f0d060;--gda:#a07d1a;--gpld:#fdf6dc;
+  --w:#fff;--ow:#f8fdf9;--g1:#f0f4f1;--g2:#dce8df;--g4:#8aab90;--g6:#4a6b52;--g8:#1e3323;
+  --red:#e74c3c;--ora:#e67e22;
+  --sm:0 2px 8px rgba(39,174,96,.12);--md:0 8px 30px rgba(39,174,96,.18);
+  --lg:0 20px 60px rgba(39,174,96,.22);--sgold:0 8px 30px rgba(212,175,55,.25);
+  --r:16px;--rs:8px;--rl:24px;--tr:all .3s cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Montserrat',sans-serif;background:var(--ow);color:var(--g8);min-height:100vh;overflow-x:hidden}
+button{cursor:pointer;border:none;outline:none;font-family:inherit}
+input,select,textarea{font-family:inherit;outline:none;border:none}
+a{text-decoration:none;color:inherit}
+img{max-width:100%;display:block}
+video{max-width:100%;border-radius:var(--rs)}
+.hidden{display:none!important}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--g);border-radius:2px}
+
+/* ═══ SCREENS ═══ */
+.screen{display:none;min-height:100vh;animation:sF .45s ease}
+.screen.active{display:block}
+@keyframes sF{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══ LOADING ═══ */
+#ls{position:fixed;inset:0;background:linear-gradient(145deg,var(--gp),var(--gd));display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1rem;z-index:9999}
+.lb{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;color:#fff;text-align:center;line-height:1.1}
+.lb span{color:var(--gl2)}
+.lbar{width:200px;height:4px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden}
+.lfill{height:100%;background:linear-gradient(to right,var(--gold),#fff);animation:lf 1.8s ease forwards}
+@keyframes lf{from{width:0}to{width:100%}}
+.lt{font-size:.72rem;color:rgba(255,255,255,.6);letter-spacing:.15em;text-transform:uppercase}
+
+/* ═══ TOAST ═══ */
+#tc{position:fixed;top:1rem;left:1rem;right:1rem;z-index:9998;display:flex;flex-direction:column;gap:.4rem;pointer-events:none}
+.toast{background:var(--g8);color:#fff;padding:.8rem 1.1rem;border-radius:var(--rs);font-size:.8rem;font-weight:600;box-shadow:0 8px 25px rgba(0,0,0,.25);border-left:4px solid var(--g);animation:tIn .4s ease;pointer-events:all;max-width:420px;margin:0 auto;width:100%}
+.toast.s{border-left-color:var(--g)}.toast.e{border-left-color:var(--red)}.toast.w{border-left-color:var(--gold)}.toast.i{border-left-color:#3498db}
+@keyframes tIn{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══ CONGRATS MODAL ═══ */
+#cm{position:fixed;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:9997;padding:1rem}
+.cmb{background:#fff;border-radius:var(--rl);padding:2rem 1.8rem;width:100%;max-width:380px;text-align:center;animation:bI .5s ease}
+@keyframes bI{0%{transform:scale(.5)}70%{transform:scale(1.06)}100%{transform:scale(1)}}@keyframes bounce{0%{transform:translateY(0)}100%{transform:translateY(-8px)}}
+.cmb .ce{font-size:4.5rem;display:block;margin-bottom:.5rem;animation:bounce .9s ease-in-out infinite alternate}
+.cmb .ct{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--gd);margin-bottom:.3rem}
+.cmb .ct span{color:var(--gold)}
+.cmb .cd{font-size:.82rem;color:var(--g6);line-height:1.6;margin-bottom:1.1rem}
+.cmb button{width:100%;padding:.9rem;background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;font-size:.82rem;font-weight:800;border-radius:var(--rs);text-transform:uppercase;letter-spacing:.07em;cursor:pointer;transition:var(--tr)}
+
+/* ═══ LIGHTBOX ═══ */
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.93);display:none;align-items:center;justify-content:center;z-index:9996;flex-direction:column;gap:.8rem;padding:1rem}
+#lb.open{display:flex}
+#lb img{max-width:100%;max-height:80vh;border-radius:var(--rs)}
+#lb button{background:rgba(255,255,255,.15);color:#fff;padding:.5rem 1.2rem;border-radius:50px;font-size:.8rem;font-weight:700;cursor:pointer}
+
+/* ═══ ADMIN LOGIN ═══ */
+#al{position:fixed;inset:0;background:rgba(0,0,0,.84);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:9995;padding:1rem}
+.alb{background:var(--g8);border:1px solid rgba(212,175,55,.3);border-radius:var(--rl);padding:2rem 1.8rem;width:100%;max-width:340px;text-align:center}
+.alb h3{font-family:'Oswald',sans-serif;font-size:1.2rem;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin:.6rem 0 .2rem}
+.alb p{font-size:.72rem;color:rgba(255,255,255,.4);margin-bottom:1.1rem}
+.alb input{width:100%;padding:.85rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15)!important;border-radius:var(--rs)!important;font-size:1rem;color:#fff;text-align:center;letter-spacing:.1em;margin-bottom:.6rem;transition:var(--tr)}
+.alb input:focus{border-color:var(--gold)!important}
+.alb .eb{width:100%;padding:.85rem;background:linear-gradient(135deg,var(--gold),var(--gda));color:#fff;font-size:.82rem;font-weight:800;border-radius:var(--rs);text-transform:uppercase;letter-spacing:.08em;cursor:pointer;margin-bottom:.6rem;transition:var(--tr)}
+.alb .cb{background:none;color:rgba(255,255,255,.3);font-size:.75rem;font-weight:600;padding:.4rem;display:block;width:100%;cursor:pointer;transition:var(--tr)}
+.alb .err{color:#ff7070;font-size:.74rem;font-weight:600;margin-bottom:.4rem;display:none}
+
+/* ═══ NEW MSG BANNER ═══ */
+#nb{position:fixed;top:0;left:0;right:0;background:linear-gradient(135deg,var(--gd),var(--g));color:#fff;padding:.7rem 1rem;z-index:9000;display:flex;align-items:center;gap:.6rem;font-size:.78rem;font-weight:700;cursor:pointer;transform:translateY(-100%);transition:transform .4s ease;box-shadow:0 4px 15px rgba(39,174,96,.3)}
+#nb.show{transform:translateY(0)}
+
+/* ═══ BUTTON STYLES ═══ */
+.btn-green{width:100%;padding:.9rem;background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;font-size:.82rem;font-weight:800;border-radius:var(--rs);text-transform:uppercase;letter-spacing:.07em;cursor:pointer;transition:var(--tr);display:block;text-align:center}
+.btn-green:hover{transform:translateY(-2px);box-shadow:var(--md)}
+.btn-gold{width:100%;padding:.9rem;background:linear-gradient(135deg,var(--gold),var(--gda));color:#fff;font-size:.82rem;font-weight:800;border-radius:var(--rs);text-transform:uppercase;letter-spacing:.07em;cursor:pointer;transition:var(--tr);display:block;text-align:center}
+.btn-wa{width:100%;padding:.85rem;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;font-size:.82rem;font-weight:800;border-radius:var(--rs);text-transform:uppercase;letter-spacing:.07em;cursor:pointer;transition:var(--tr);display:flex;align-items:center;justify-content:center;gap:.5rem}
+.btn-wa:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(37,211,102,.4)}
+.btn-outline{width:100%;padding:.8rem;background:none;color:var(--g4);font-size:.75rem;font-weight:700;border-radius:var(--rs);border:1px solid var(--g2)!important;cursor:pointer;transition:var(--tr)}
+.btn-outline:hover{color:var(--g);border-color:var(--g)!important}
+.btn-plain{background:none;color:var(--g4);font-size:.75rem;font-weight:600;padding:.4rem;cursor:pointer;display:block;width:100%;text-align:center;transition:var(--tr)}
+.btn-plain:hover{color:var(--g)}
+
+/* ═══ FORM ELEMENTS ═══ */
+.fi{width:100%;padding:.9rem 1rem;border:2px solid var(--g2)!important;border-radius:var(--rs)!important;font-size:.95rem;color:var(--g8);background:#fff;transition:var(--tr);font-weight:500}
+.fi:focus{border-color:var(--g)!important;box-shadow:0 0 0 3px rgba(39,174,96,.12)}
+.fi::placeholder{color:var(--g4)}
+.fl{display:block;font-size:.72rem;font-weight:700;color:var(--g6);margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.07em}
+.fg{margin-bottom:1rem}
+
+/* ═══ CARD ═══ */
+.card{background:#fff;border-radius:var(--r);padding:1.3rem;box-shadow:var(--sm);border:1px solid var(--g2)}
+.section-bar{display:flex;align-items:center;gap:.5rem;margin-bottom:.85rem}
+.section-bar .si{font-size:1.1rem}
+.section-bar .sh{font-family:'Oswald',sans-serif;font-size:.95rem;color:var(--gd);font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+
+/* ═══ PAYMENT BOX ═══ */
+.pay-box{background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:2px solid var(--g);border-radius:var(--r);padding:1rem}
+.pay-row{display:flex;justify-content:space-between;align-items:center;padding:.35rem 0;border-bottom:1px dashed rgba(39,174,96,.2);font-size:.8rem}
+.pay-row:last-child{border-bottom:none}
+.pay-label{color:var(--g6);font-weight:600}
+.pay-val{font-weight:800;color:var(--g8)}
+.pay-big{font-size:1.2rem;font-weight:900;color:var(--gd)}
+.pay-num{font-size:1rem;font-weight:900;color:var(--gd)}
+
+/* ═══ SCREEN 1: REGISTER ═══ */
+#s-reg{background:linear-gradient(145deg,var(--gp),var(--gd) 50%,var(--g));min-height:100vh;padding:0 0 3rem;display:flex;flex-direction:column;align-items:center}
+.ann-slider{width:100%;overflow:hidden;background:linear-gradient(135deg,var(--gd),var(--gp));position:relative;max-width:440px}
+.ann-track{display:flex;transition:transform .6s cubic-bezier(.4,0,.2,1)}
+.ann-slide{min-width:100%;padding:.85rem 1.2rem;box-sizing:border-box;display:flex;align-items:center;gap:.7rem}
+.ann-slide-img{flex-shrink:0;width:64px;height:64px;border-radius:10px;object-fit:cover;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:1.8rem;overflow:hidden}
+.ann-slide-img img,.ann-slide-img video{width:100%;height:100%;object-fit:cover;border-radius:10px}
+.ann-slide-txt strong{display:block;font-size:.85rem;font-weight:800;color:#fff;line-height:1.2;margin-bottom:.2rem}
+.ann-slide-txt p{font-size:.72rem;color:rgba(255,255,255,.78);line-height:1.4}
+.ann-dots{display:flex;justify-content:center;gap:.35rem;padding:.45rem 0;background:var(--gp)}
+.ann-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:all .3s}
+.ann-dot.on{background:var(--gold);transform:scale(1.3)}
+.lang-bar{display:flex;align-items:center;gap:.35rem;padding:.5rem 1rem;background:rgba(255,255,255,.12);overflow-x:auto;scrollbar-width:none;width:100%;position:sticky;top:0;z-index:10}
+.lang-bar::-webkit-scrollbar{display:none}
+.lbtn{flex-shrink:0;padding:.25rem .6rem;border-radius:50px;font-size:.63rem;font-weight:700;background:rgba(255,255,255,.15);color:rgba(255,255,255,.9);cursor:pointer;border:1px solid rgba(255,255,255,.2)!important;transition:var(--tr);white-space:nowrap}
+.lbtn.on,.lbtn:hover{background:var(--gold);color:#fff;border-color:var(--gda)!important}
+/* Hero media */
+.hero-reel{width:100%;max-width:440px;margin-bottom:0}
+.hero-vid{width:100%;min-height:140px;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hero-vid video{width:100%;height:180px;object-fit:cover}
+.hero-vid-ph{color:rgba(255,255,255,.4);font-size:.75rem;text-align:center;padding:2rem}
+.hero-imgs{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;background:#000;padding:3px}
+.hero-imgs::-webkit-scrollbar{display:none}
+.hero-imgs img{flex-shrink:0;width:80px;height:65px;object-fit:cover;border-radius:5px;cursor:pointer}
+/* Register card */
+.reg-card{background:rgba(255,255,255,.97);border-radius:var(--rl);box-shadow:var(--lg);padding:1.8rem;width:100%;max-width:440px;margin:.8rem}
+.brand-badge{display:inline-flex;align-items:center;gap:.4rem;background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;padding:.3rem .9rem;border-radius:50px;font-size:.65rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-bottom:.6rem}
+.brand-title{font-family:'Playfair Display',serif;font-size:clamp(1.7rem,6vw,2.5rem);font-weight:900;color:var(--gd);line-height:1}
+.brand-title span{color:var(--gold)}
+.dr-badge{display:flex;align-items:center;gap:.7rem;background:linear-gradient(135deg,var(--gpld),#fff8e7);border:1px solid var(--gold);border-radius:var(--r);padding:.7rem .9rem;margin:1rem 0}
+.dr-av{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--g),var(--gold));display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+.dr-av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.promise-strip{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:1.1rem}
+.ptag{background:var(--gpale);color:var(--gd);font-size:.62rem;font-weight:700;padding:.22rem .6rem;border-radius:50px}
+/* Testimonial strip */
+.ts-strip{margin-top:1rem;padding-top:.9rem;border-top:1px solid var(--g2)}
+.ts-title{font-size:.68rem;font-weight:800;color:var(--g6);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem}
+.ts-row{display:flex;gap:.5rem;overflow-x:auto;scrollbar-width:none;padding-bottom:.3rem}
+.ts-row::-webkit-scrollbar{display:none}
+.ts-mini{flex-shrink:0;width:155px;background:var(--gpale);border:1px solid rgba(39,174,96,.2);border-radius:10px;padding:.65rem;font-size:.7rem}
+.ts-mini .av{width:40px;height:40px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;font-size:1rem;margin-bottom:.35rem;overflow:hidden}
+.ts-mini .av img{width:100%;height:100%;object-fit:cover}
+.ts-mini .sts{color:var(--gold);font-size:.68rem;margin-bottom:.2rem}
+.ts-mini .stn{font-weight:700;color:var(--gd);font-size:.7rem}
+.ts-mini .stt{color:var(--g6);font-style:italic;font-size:.68rem;line-height:1.35}
+.adm-link{display:block;text-align:center;color:transparent;font-size:.5rem;padding:.8rem;cursor:pointer;user-select:none}
+.adm-link:hover{color:var(--g4)}
+
+/* ═══ SCREEN 2: CHOICE ═══ */
+#s-choice{background:linear-gradient(160deg,var(--gp),var(--gd) 60%,var(--g));min-height:100vh;display:flex;flex-direction:column}
+.choice-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:2rem 1rem}
+.choice-card{background:#fff;border-radius:var(--rl);padding:2rem 1.8rem;width:100%;max-width:440px;box-shadow:var(--lg);text-align:center}
+.wb-text{font-size:.7rem;color:var(--g6);font-weight:600;text-transform:uppercase;letter-spacing:.12em;margin-bottom:.2rem}
+.wname{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--gd);font-weight:900;margin-bottom:.3rem}
+.wname span{color:var(--gold)}
+.cdiv{width:60px;height:3px;background:linear-gradient(to right,var(--g),var(--gold));border-radius:2px;margin:.75rem auto}
+.cq{font-size:.88rem;color:var(--g6);font-weight:600;margin-bottom:1.1rem;line-height:1.5}
+.cbtn{display:flex;align-items:center;gap:.85rem;width:100%;padding:1rem 1.2rem;border-radius:var(--r);font-size:.82rem;font-weight:700;transition:var(--tr);margin-bottom:.75rem;text-align:left;border:2px solid transparent!important;cursor:pointer}
+.cbtn .ci{font-size:1.8rem;flex-shrink:0}
+.cbtn small{display:block;font-size:.68rem;font-weight:500;opacity:.75;margin-top:.15rem;line-height:1.3}
+.c-med{background:linear-gradient(135deg,var(--gpale),#c8f0d8);color:var(--gd);border-color:var(--g)!important}
+.c-med:hover{background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;transform:translateX(4px)}
+.c-diet{background:linear-gradient(135deg,var(--gpld),#fff0b0);color:var(--gda);border-color:var(--gold)!important}
+.c-diet:hover{background:linear-gradient(135deg,var(--gold),var(--gda));color:#fff;transform:translateX(4px)}
+
+/* ═══ SCREEN 3: ACTIVATION (Dawa) ═══ */
+#s-act{background:linear-gradient(145deg,var(--gp),var(--gd));min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1rem;flex-direction:column}
+.act-card{background:#fff;border-radius:var(--rl);padding:1.8rem;width:100%;max-width:420px;box-shadow:var(--lg)}
+.step-badge{display:inline-flex;align-items:center;gap:.35rem;background:var(--g);color:#fff;font-size:.62rem;font-weight:800;padding:.25rem .65rem;border-radius:50px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.6rem}
+.step-title{font-family:'Oswald',sans-serif;font-size:1rem;color:var(--gd);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.4rem}
+.step-box{border-radius:var(--r);padding:1rem;margin-bottom:.75rem}
+.step-box.green-bg{background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1px solid var(--g)}
+.step-box.gray-bg{background:var(--g1);border:1px solid var(--g2)}
+.code-input{width:100%;padding:1rem;border:2px solid var(--g2)!important;border-radius:var(--rs)!important;font-size:1.3rem;font-weight:800;text-align:center;letter-spacing:.35em;color:var(--gd);text-transform:uppercase;transition:var(--tr);margin-bottom:.7rem}
+.code-input:focus{border-color:var(--g)!important;box-shadow:0 0 0 3px rgba(39,174,96,.15)}
+.act-err{color:var(--red);font-size:.75rem;font-weight:600;padding:.55rem .7rem;background:#ffeaea;border-radius:var(--rs);display:none;margin-bottom:.5rem;line-height:1.4}
+
+/* ═══ SCREEN 4: DIET PAYMENT ═══ */
+#s-diet{background:linear-gradient(145deg,var(--gp),var(--gd));min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1rem;flex-direction:column}
+.diet-card{background:#fff;border-radius:var(--rl);padding:1.8rem;width:100%;max-width:430px;box-shadow:var(--lg)}
+.plan-header{text-align:center;margin-bottom:1.2rem}
+.countdown-box{background:linear-gradient(135deg,var(--gpale),#c8f5d8);border:1px solid var(--g);border-radius:var(--r);padding:.85rem;display:flex;align-items:center;gap:.7rem;margin-bottom:.8rem}
+.cd-timer{font-family:'Oswald',sans-serif;font-size:1.3rem;font-weight:700;color:var(--gd)}
+.divider-or{display:flex;align-items:center;gap:.5rem;margin:.8rem 0}
+.divider-or::before,.divider-or::after{content:'';flex:1;height:1px;background:var(--g2)}
+.divider-or span{font-size:.7rem;font-weight:700;color:var(--g4);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.plan-box{border-radius:var(--r);padding:1rem;margin-bottom:.75rem}
+.plan-box.m1{background:linear-gradient(135deg,#fff3e0,#ffe0b2);border:2px solid var(--ora)}
+.plan-box.m2{background:linear-gradient(135deg,#ede7f6,#d1c4e9);border:1px solid #7b1fa2}
+
+/* ═══ SCREEN 5: LOCK (Trial expired) ═══ */
+#s-lock{background:linear-gradient(145deg,#1a0000,#5a0000);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1rem}
+.lock-card{background:#fff;border-radius:var(--rl);padding:2rem 1.8rem;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.4);text-align:center}
+.lock-title{font-family:'Oswald',sans-serif;font-size:1.7rem;color:var(--red);font-weight:700;text-transform:uppercase;margin:.5rem 0}
+
+/* ═══ DASHBOARD ═══ */
+#s-dash{background:var(--ow);min-height:100vh}
+.dash-head{background:linear-gradient(135deg,var(--gd),var(--g));padding:1rem 1.3rem 3.5rem;position:relative;overflow:hidden}
+.dash-head::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:38px;background:var(--ow);border-radius:50% 50% 0 0/38px 38px 0 0}
+.dash-head::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.07)}
+.head-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;position:relative;z-index:2}
+.app-brand{display:flex;align-items:center;gap:.45rem}
+.app-brand-text{font-family:'Oswald',sans-serif;font-size:1rem;color:#fff;font-weight:700;letter-spacing:.05em;line-height:1.1}
+.app-brand-text span{color:var(--gl2)}
+.app-brand-sub{font-size:.5rem;color:rgba(255,255,255,.55);letter-spacing:.12em;text-transform:uppercase}
+.head-right{display:flex;align-items:center;gap:.5rem}
+.notif-btn{background:none;padding:0;position:relative}
+.notif-btn .nd{position:absolute;top:-2px;right:-2px;width:9px;height:9px;background:var(--red);border-radius:50%;border:2px solid var(--gd);display:none}
+.notif-btn .nd.on{display:block;animation:blink .8s ease-in-out infinite}
+.stat-badge{display:inline-flex;align-items:center;gap:.3rem;background:rgba(255,255,255,.18);color:#fff;font-size:.62rem;font-weight:700;padding:.22rem .65rem;border-radius:50px;border:1px solid rgba(255,255,255,.25)}
+.stat-dot{width:6px;height:6px;background:#7fff7f;border-radius:50%;animation:blink 1.5s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.head-greet{position:relative;z-index:2}
+.greet-time{font-size:.7rem;color:rgba(255,255,255,.65);font-weight:500;letter-spacing:.07em}
+.greet-name{font-family:'Playfair Display',serif;font-size:1.4rem;color:#fff;font-weight:900;line-height:1.2}
+.greet-name span{color:var(--gl2)}
+.greet-tag{font-size:.7rem;color:rgba(255,255,255,.7);font-weight:500;margin-top:.15rem}
+/* Speed banner */
+.speed-bar{margin:-1.4rem 1.2rem 1.2rem;background:linear-gradient(135deg,var(--gold),var(--gda));border-radius:var(--r);padding:.9rem 1rem;box-shadow:var(--sgold);position:relative;z-index:10;display:flex;align-items:center;gap:.65rem;overflow:hidden}
+.speed-bar::before{content:'';position:absolute;top:-15px;right:-15px;width:60px;height:60px;background:rgba(255,255,255,.15);border-radius:50%}
+/* Trial banner */
+.trial-bar{background:linear-gradient(135deg,#fff3cd,#ffe8a0);border:1px solid var(--gold);border-radius:var(--rs);padding:.6rem .9rem;margin:0 1.2rem .9rem;display:flex;align-items:center;gap:.5rem;font-size:.73rem;font-weight:700;color:var(--gda)}
+/* Dash section */
+.ds{padding:0 1.2rem;margin-bottom:1.2rem}
+.dcontent{display:none;padding-bottom:5rem}
+.dcontent.on{display:block}
+/* Bottom nav */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -4px 20px rgba(0,0,0,.1);padding:.45rem 0;z-index:100;display:none;justify-content:space-around;border-top:1px solid var(--g2)}
+/* Nav inaonekana TU wakati dashboard inaonekana */
+.bnav.visible{display:flex}
+.ni{display:flex;flex-direction:column;align-items:center;gap:.12rem;padding:.3rem .45rem;border-radius:var(--rs);cursor:pointer;min-width:50px;background:none;border:none}
+.ni .nicon{font-size:1.15rem}
+.ni .nlbl{font-size:.52rem;font-weight:700;color:var(--g4);text-transform:uppercase;letter-spacing:.03em;transition:var(--tr)}
+.ni.on{background:var(--gpale)}
+.ni.on .nlbl,.ni:hover .nlbl{color:var(--g)}
+
+/* Water tracker */
+.w-num{font-family:'Oswald',sans-serif;font-size:2.8rem;font-weight:700;color:var(--g);line-height:1;text-align:center}
+.w-num span{font-size:.85rem;color:var(--g4);font-weight:400}
+.wbar{height:9px;background:var(--g1);border-radius:5px;overflow:hidden;margin:.65rem 0}
+.wbar-fill{height:100%;background:linear-gradient(to right,var(--g),var(--gl));border-radius:5px;transition:width .5s ease}
+.wgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:.3rem;margin-bottom:.7rem}
+.wg{aspect-ratio:1;border-radius:5px;background:var(--g1);display:flex;align-items:center;justify-content:center;font-size:.85rem;cursor:pointer;transition:var(--tr);border:2px solid transparent}
+.wg.f{background:linear-gradient(135deg,var(--gpale),#b8f0cc);border-color:var(--g)}
+.wg:hover{transform:scale(1.1)}
+.w-btns{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+
+/* BMI */
+.bmi-row{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin-bottom:.8rem}
+.bmi-ig label{display:block;font-size:.65rem;font-weight:700;color:var(--g6);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem}
+.bmi-ig input{width:100%;padding:.75rem;border:2px solid var(--g2)!important;border-radius:var(--rs)!important;font-size:.95rem;font-weight:700;text-align:center;color:var(--g8);transition:var(--tr)}
+.bmi-ig input:focus{border-color:var(--g)!important}
+.bmi-result{display:none;border-radius:var(--rs);padding:1.1rem;border-left:5px solid var(--g);color:#fff;margin-top:.7rem}
+.bmi-num{font-family:'Oswald',sans-serif;font-size:2.8rem;font-weight:900;line-height:1;color:#fff}
+.bmi-cat{font-size:.78rem;font-weight:800;color:rgba(255,255,255,.95);text-transform:uppercase;margin:.25rem 0;letter-spacing:.05em}
+.bmi-adv{font-size:.77rem;color:rgba(255,255,255,.9);line-height:1.6;font-style:italic;margin-top:.3rem}
+
+/* Meals / Phases */
+.phase-tabs{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.4rem;margin-bottom:.85rem;scrollbar-width:none}
+.phase-tabs::-webkit-scrollbar{display:none}
+.ptab{flex-shrink:0;padding:.52rem .88rem;border-radius:10px;font-size:.6rem;font-weight:800;background:var(--g1);color:var(--g6);cursor:pointer;transition:var(--tr);border:2px solid transparent!important;text-align:center;line-height:1.3;text-transform:uppercase}
+.ptab small{display:block;font-size:.56rem;font-weight:500;margin-top:.1rem;opacity:.75}
+.ptab.on{background:var(--g);color:#fff;border-color:var(--gd)!important}
+.ptab.vip{background:var(--gpld);color:var(--gda);border-color:var(--gold)!important}
+.ptab.vip.on{background:linear-gradient(135deg,var(--gold),var(--gda));color:#fff}
+.phase{display:none}.phase.on{display:block}
+.phase-lock{background:linear-gradient(145deg,#0a140c,#1a3a22);border-radius:var(--r);padding:1.8rem 1.3rem;text-align:center;margin-bottom:.7rem;border:1px solid rgba(39,174,96,.15)}
+.phase-lock h3{font-family:'Oswald',sans-serif;font-size:1.2rem;color:#fff;font-weight:800;text-transform:uppercase;margin:.5rem 0 .4rem}
+.phase-lock p{font-size:.78rem;color:rgba(255,255,255,.7);line-height:1.6;margin-bottom:1rem}
+.phase-inner{display:none}.phase-inner.on{display:block}
+.ph-header{border-radius:var(--r);padding:1rem 1.1rem;margin-bottom:.6rem}
+.ph-badge{display:inline-block;color:#fff;font-size:.6rem;font-weight:800;padding:.2rem .6rem;border-radius:50px;letter-spacing:.09em;text-transform:uppercase;margin-bottom:.3rem}
+.ph-title{font-family:'Oswald',sans-serif;font-size:1.1rem;font-weight:700;color:var(--g8);margin-bottom:.3rem}
+.ph-goal{font-size:.73rem;color:var(--g6);font-weight:600;line-height:1.5}
+.week-tabs{display:flex;gap:.35rem;margin:.6rem 0;flex-wrap:wrap}
+.wtab{flex-shrink:0;padding:.42rem .78rem;border-radius:8px;font-size:.6rem;font-weight:800;background:var(--g1);color:var(--g6);cursor:pointer;transition:var(--tr);border:2px solid transparent!important;text-align:center;line-height:1.3;text-transform:uppercase}
+.wtab small{display:block;font-size:.55rem;font-weight:500;margin-top:.08rem;opacity:.75}
+.wtab.on{background:var(--ora);color:#fff;border-color:#e55100!important}
+.wk{display:none}.wk.on{display:block}
+.wk-goal{font-size:.73rem;font-weight:700;color:var(--g8);padding:.55rem .8rem;border-radius:6px;margin-bottom:.6rem;line-height:1.4}
+.mt-block{margin-bottom:.7rem;padding:.8rem;border-radius:var(--rs);border-left:3px solid var(--g);background:var(--g1)}
+.mt-block.lu{border-left-color:var(--gold)}
+.mt-block.di{border-left-color:var(--gp)}
+.mt-label{font-size:.65rem;font-weight:800;color:var(--gd);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.35rem;display:flex;align-items:center;gap:.3rem}
+.mt-block.lu .mt-label{color:var(--gda)}
+.mt-block.di .mt-label{color:var(--gp)}
+.mi{list-style:none}
+.mi li{font-size:.77rem;color:var(--g8);padding:.17rem 0;display:flex;align-items:flex-start;gap:.3rem;line-height:1.4}
+.mi li::before{content:'✓';color:var(--g);font-weight:700;flex-shrink:0}
+
+/* Dosage */
+.dos-step{display:flex;gap:.8rem;padding:.8rem;border-radius:var(--rs);background:var(--g1);margin-bottom:.6rem;align-items:flex-start;position:relative;overflow:hidden}
+.dos-step::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(to bottom,var(--g),var(--gold))}
+.dos-badge{background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;font-size:.6rem;font-weight:800;padding:.22rem .52rem;border-radius:5px;white-space:nowrap;flex-shrink:0;text-transform:uppercase}
+.dos-info strong{display:block;font-size:.78rem;font-weight:700;color:var(--g8);margin-bottom:.12rem}
+.dos-info p{font-size:.73rem;color:var(--g6);line-height:1.5}
+.dos-warn{background:linear-gradient(135deg,#fff3cd,#fff8dc);border:1px solid var(--gold);border-radius:var(--rs);padding:.7rem .85rem;font-size:.73rem;color:var(--gda);font-weight:600;display:flex;gap:.4rem;align-items:flex-start;line-height:1.5}
+
+/* Medicine photos */
+.med-grid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+.med-card{background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:var(--sm);border:1px solid var(--g2);cursor:pointer;transition:var(--tr)}
+.med-card:hover{transform:scale(1.02)}
+.med-card img{width:100%;height:110px;object-fit:cover}
+.med-ph{width:100%;height:110px;background:linear-gradient(135deg,var(--gpale),#c8f5d8);display:flex;align-items:center;justify-content:center;font-size:2.2rem}
+.med-lbl{font-size:.65rem;font-weight:700;color:var(--gd);padding:.45rem .55rem;text-align:center;text-transform:uppercase;letter-spacing:.04em}
+
+/* Testimonials */
+.ts-grid{display:grid;gap:.75rem}
+.ts-card{background:#fff;border-radius:var(--r);padding:1.1rem;box-shadow:var(--sm);border:1px solid var(--g2)}
+.ts-head{display:flex;align-items:center;gap:.7rem;margin-bottom:.55rem}
+.ts-av{width:44px;height:44px;border-radius:50%;overflow:hidden;flex-shrink:0;background:var(--gpale);display:flex;align-items:center;justify-content:center;font-size:1.2rem;border:2px solid var(--g)}
+.ts-av img{width:100%;height:100%;object-fit:cover}
+.ts-name{font-weight:700;font-size:.83rem;color:var(--g8)}
+.ts-meta{font-size:.66rem;color:var(--g4);margin-top:.08rem}
+.ts-stars{color:var(--gold);font-size:.75rem;margin-bottom:.35rem}
+.ts-text{font-size:.78rem;color:var(--g6);line-height:1.6;font-style:italic}
+.ts-badge{display:inline-block;background:var(--gpale);color:var(--gd);font-size:.62rem;font-weight:700;padding:.18rem .55rem;border-radius:50px;margin-top:.45rem}
+.ts-vid{width:100%;height:130px;border-radius:var(--rs);overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center;margin-top:.55rem;position:relative;cursor:pointer}
+.ts-vid video{width:100%;height:100%;object-fit:cover}
+.play-ov{position:absolute;width:42px;height:42px;background:rgba(255,255,255,.9);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;pointer-events:none}
+
+/* Testi submit */
+.star-row{display:flex;gap:.4rem;font-size:1.7rem;margin-bottom:.6rem}
+.star-btn{cursor:pointer;opacity:.3;transition:all .2s;line-height:1}
+.star-btn.on{opacity:1;transform:scale(1.15)}
+.uta{width:100%;background:var(--g1);border:1px solid var(--g2)!important;border-radius:var(--rs)!important;padding:.65rem .8rem;font-size:.8rem;color:var(--g8);resize:none;height:68px;margin-bottom:.5rem}
+.uta:focus{border-color:var(--g)!important}
+
+/* Share challenge */
+.share-card{background:linear-gradient(135deg,#1a0050,#3a0090,#6200ea);border-radius:var(--r);padding:1.1rem;color:#fff;position:relative;overflow:hidden}
+.share-card::before{content:'';position:absolute;top:-20px;right:-20px;width:90px;height:90px;background:rgba(255,255,255,.07);border-radius:50%}
+.share-badge{display:inline-block;background:#ffab00;color:#000;font-size:.58rem;font-weight:900;padding:.18rem .6rem;border-radius:50px;margin-bottom:.4rem;letter-spacing:.07em;text-transform:uppercase}
+.share-title{font-family:'Oswald',sans-serif;font-size:1rem;font-weight:800;margin-bottom:.3rem;line-height:1.2}
+.share-pbar-wrap{margin:.55rem 0}
+.share-pbar-bg{height:7px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden}
+.share-pbar-fill{height:100%;background:linear-gradient(to right,#ffab00,#7fff7f);border-radius:4px;width:0%;transition:width .5s ease}
+
+/* Profile */
+.pav{width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,var(--g),var(--gold));display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto .7rem;border:3px solid var(--gpale)}
+.prow{display:flex;justify-content:space-between;align-items:center;padding:.5rem .7rem;background:var(--g1);border-radius:var(--rs);margin-bottom:.4rem;font-size:.73rem}
+.prow .pl{font-weight:700;color:var(--g6)}
+.prow .pv{font-weight:800;color:var(--g8)}
+
+/* Challenge invite cards */
+.ch-card{border-radius:var(--r);padding:1.1rem;color:#fff;margin-bottom:.7rem;position:relative;overflow:hidden}
+.ch-card::before{content:'';position:absolute;top:-25px;right:-25px;width:100px;height:100px;background:rgba(255,255,255,.07);border-radius:50%}
+.ch-badge{display:inline-block;background:var(--gold);color:#fff;font-size:.58rem;font-weight:800;padding:.18rem .55rem;border-radius:50px;margin-bottom:.4rem;letter-spacing:.08em;text-transform:uppercase}
+.ch-title{font-family:'Oswald',sans-serif;font-size:1.05rem;font-weight:700;margin-bottom:.25rem;line-height:1.2}
+.ch-desc{font-size:.72rem;color:rgba(255,255,255,.8);line-height:1.5;margin-bottom:.7rem}
+.ch-price{font-family:'Oswald',sans-serif;font-size:1.4rem;font-weight:700;color:var(--gl2);margin-bottom:.7rem}
+
+/* Upload btn */
+.ubtn{width:100%;background:rgba(255,255,255,.06);border:2px dashed rgba(212,175,55,.45)!important;border-radius:var(--r);padding:.95rem;display:flex;flex-direction:column;align-items:center;gap:.28rem;cursor:pointer;transition:var(--tr);margin-bottom:.6rem;-webkit-tap-highlight-color:rgba(212,175,55,.2)}
+.ubtn:hover,.ubtn:active{border-color:var(--gold)!important;background:rgba(212,175,55,.1)}
+.ubtn .ut{font-size:.75rem;font-weight:800;color:var(--gl2);text-transform:uppercase;letter-spacing:.06em}
+.ubtn .us{font-size:.62rem;color:rgba(255,255,255,.4);font-weight:500}
+/* User-facing upload btn (light bg) */
+.ubtn-light{width:100%;border:2px dashed var(--g)!important;border-radius:10px;padding:.9rem;background:var(--gpale);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.28rem;margin-bottom:.6rem;transition:all .3s}
+.ubtn-light:hover,.ubtn-light:active{background:#b8f5cc;border-color:var(--gd)!important}
+.ubtn-light .ut{font-size:.75rem;font-weight:800;color:var(--gd);text-transform:uppercase;letter-spacing:.05em}
+.ubtn-light .us{font-size:.62rem;color:var(--g4)}
+
+/* Admin panel */
+#s-adm{background:var(--g8);min-height:100vh;padding:1.4rem 1rem 4rem}
+.adm-head{display:flex;align-items:center;gap:.7rem;margin-bottom:1.4rem}
+.adm-title{font-family:'Oswald',sans-serif;font-size:1.05rem;color:var(--gold);font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.adm-badge{background:rgba(212,175,55,.18);color:var(--gold);font-size:.58rem;font-weight:700;padding:.18rem .52rem;border-radius:4px;border:1px solid rgba(212,175,55,.35);text-transform:uppercase;letter-spacing:.08em}
+.adm-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:var(--r);padding:1.1rem;margin-bottom:1.2rem}
+.adm-sec{font-family:'Oswald',sans-serif;font-size:.75rem;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin-bottom:.65rem;display:flex;align-items:center;gap:.4rem;padding-bottom:.4rem;border-bottom:1px solid rgba(212,175,55,.18)}
+.ai{width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)!important;border-radius:var(--rs)!important;padding:.65rem .82rem;color:#fff;font-size:.82rem;margin-bottom:.5rem;resize:vertical;min-height:60px;font-family:inherit;transition:var(--tr)}
+.ai:focus{border-color:var(--gold)!important}
+.ai::placeholder{color:rgba(255,255,255,.3)}
+.ai-sm{resize:none;min-height:auto;height:auto}
+.ct{width:100%;border-collapse:collapse;font-size:.72rem}
+.ct th{background:rgba(212,175,55,.15);color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:.5rem .65rem;text-align:left;font-size:.6rem}
+.ct td{padding:.5rem .65rem;color:rgba(255,255,255,.8);border-bottom:1px solid rgba(255,255,255,.05);font-size:.7rem}
+.ct tr:last-child td{border-bottom:none}
+.tbadge{display:inline-block;padding:.16rem .42rem;border-radius:4px;font-size:.58rem;font-weight:700;text-transform:uppercase}
+.t-med{background:rgba(39,174,96,.25);color:#7fff7f}
+.t-vip{background:rgba(212,175,55,.28);color:var(--gl2)}
+.t-diet{background:rgba(230,126,34,.22);color:#ffcc88}
+.gen-disp{flex:1;min-width:100px;background:rgba(0,0,0,.3);border:1px solid rgba(212,175,55,.3)!important;border-radius:var(--rs)!important;padding:.7rem .9rem;font-family:monospace;font-size:1.1rem;font-weight:700;color:var(--gl2);letter-spacing:.18em;text-align:center}
+.cd-ring{display:flex;flex-direction:column;align-items:center;gap:.35rem;margin:.55rem 0}
+.cd-circle{position:relative;width:78px;height:78px}
+.cd-circle svg{transform:rotate(-90deg);width:78px;height:78px}
+.cd-circle .ck-tr{fill:none;stroke:rgba(212,175,55,.2);stroke-width:6}
+.cd-circle .ck-fi{fill:none;stroke:var(--gold);stroke-width:6;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear,stroke .5s}
+.cd-num{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Oswald',sans-serif;font-size:1.35rem;font-weight:700;color:var(--gl2)}
+.cd-lbl{font-size:.62rem;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+.code-exp{color:#ff7070;font-size:.72rem;font-weight:700;text-align:center;padding:.35rem;display:none}
+.mk-box{background:linear-gradient(135deg,rgba(212,175,55,.14),rgba(212,175,55,.05));border:2px solid var(--gold);border-radius:var(--rs);padding:.85rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+.mk-val{font-family:monospace;font-size:1.05rem;font-weight:700;color:var(--gl2);letter-spacing:.12em}
+.mk-note{font-size:.64rem;color:rgba(255,255,255,.4);margin-top:.18rem}
+.adm-logout{display:block;width:100%;padding:.82rem;background:rgba(231,76,60,.2);color:#ff9090;font-size:.76rem;font-weight:700;border-radius:var(--rs);border:1px solid rgba(231,76,60,.28)!important;text-align:center;cursor:pointer;transition:var(--tr);text-transform:uppercase;letter-spacing:.06em;margin-top:.8rem}
+.adm-logout:hover{background:rgba(231,76,60,.35)}
+.adm-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.45rem;margin-bottom:.6rem}
+.adm-stat-box{background:rgba(255,255,255,.05);border-radius:10px;padding:.75rem;text-align:center;border:1px solid rgba(255,255,255,.08)}
+.adm-stat-num{font-family:'Oswald',sans-serif;font-size:1.7rem;font-weight:700;line-height:1}
+.adm-stat-lbl{font-size:.58rem;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.06em;margin-top:.18rem}
+.adm-media-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.45rem;margin-top:.6rem}
+.adm-media-item{position:relative;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.05)}
+.adm-media-item img,.adm-media-item video{width:100%;height:65px;object-fit:cover}
+.adm-del{position:absolute;top:2px;right:2px;background:rgba(231,76,60,.85);color:#fff;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.6rem;cursor:pointer;border:none}
+.btn-adm-gen{padding:.7rem 1rem;background:linear-gradient(135deg,var(--gold),var(--gda));color:#fff;font-size:.7rem;font-weight:800;border-radius:var(--rs);text-transform:uppercase;letter-spacing:.06em;cursor:pointer;transition:var(--tr)}
+.btn-adm-gen:hover{transform:translateY(-1px);box-shadow:var(--sgold)}
+.btn-adm-copy{padding:.7rem 1rem;background:rgba(255,255,255,.1);color:#fff;font-size:.7rem;font-weight:700;border-radius:var(--rs);border:1px solid rgba(255,255,255,.18)!important;cursor:pointer;transition:var(--tr)}
+.btn-adm-copy:hover{background:rgba(255,255,255,.2)}
+.code-chip{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:5px;padding:.22rem .52rem;display:inline-flex;align-items:center;gap:.32rem;cursor:pointer}
+.code-chip:hover{border-color:var(--gold)}
+.btn-adm-send{width:100%;padding:.78rem;background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;font-size:.76rem;font-weight:800;border-radius:var(--rs);text-transform:uppercase;letter-spacing:.06em;cursor:pointer;transition:var(--tr);margin-bottom:.4rem}
+.btn-adm-send:hover{transform:translateY(-1px)}
+.btn-adm-wa{background:linear-gradient(135deg,#25d366,#128c7e)}
+.btn-adm-purple{background:linear-gradient(135deg,#7b1fa2,#4a148c)}
+.btn-approve{background:rgba(39,174,96,.45);color:#7fff7f;border:1px solid rgba(39,174,96,.35)!important;padding:.22rem .58rem;border-radius:5px;font-size:.6rem;font-weight:800;cursor:pointer;transition:var(--tr)}
+.btn-reject{background:rgba(231,76,60,.3);color:#ff9090;border:1px solid rgba(231,76,60,.28)!important;padding:.22rem .58rem;border-radius:5px;font-size:.6rem;font-weight:800;cursor:pointer;transition:var(--tr)}
+.pending-badge{font-size:.62rem;background:rgba(212,175,55,.15);color:var(--gold);font-weight:700;padding:.2rem .55rem;border-radius:50px;border:1px solid rgba(212,175,55,.3)}
+.approved-badge{font-size:.62rem;background:rgba(39,174,96,.15);color:#7fff7f;font-weight:700;padding:.2rem .55rem;border-radius:50px}
+
+@media(max-width:360px){.wgrid{grid-template-columns:repeat(4,1fr)}.bmi-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="ls"><div class="lb">JOS <span>PUNGUZA</span><br>PRO</div><div class="lbar"><div class="lfill"></div></div><div class="lt">Inaanzisha...</div></div>
+
+<!-- TOAST -->
+<div id="tc"></div>
+
+<!-- CONGRATS MODAL -->
+<div id="cm"><div class="cmb"><span class="ce" id="c-emoji">🎉</span><h2 class="ct" id="c-title">Hongera <span>Sana!</span></h2><p class="cd" id="c-msg">Karibu!</p><button onclick="closeCM()">ASANTE — ENDELEA ▶</button></div></div>
+
+<!-- LIGHTBOX -->
+<div id="lb" onclick="closeLB()"><img id="lb-img" src="" alt=""><button onclick="closeLB()">✕ Funga</button></div>
+
+<!-- NEW MSG BANNER -->
+<div id="nb" onclick="dismissMsg()"><span>🔔</span><span id="nb-text">Ujumbe mpya kutoka DR. REVO!</span><span style="margin-left:auto;opacity:.7">✕</span></div>
+
+<!-- ADMIN LOGIN -->
+<div id="al"><div class="alb"><span style="font-size:2.5rem;display:block;margin-bottom:.4rem">🔐</span><h3>Admin Access</h3><p>Neno la siri la DR. REVO</p><input type="password" id="al-pwd" placeholder="••••••••"><div id="al-err" class="err">❌ Neno la siri si sahihi!</div><button class="eb" onclick="verifyAdmin()">INGIA</button><button class="cb" onclick="closeAL()">Ghairi</button></div></div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 1 — REGISTER
+══════════════════════════════════════════ -->
+<div id="s-reg" class="screen active">
+  <div class="lang-bar" id="lang-bar">
+    <span style="font-size:.8rem">🌐</span>
+    <button class="lbtn on" onclick="setLang('sw',this)">🇹🇿 Swahili</button>
+    <button class="lbtn" onclick="setLang('en',this)">🇬🇧 English</button>
+    <button class="lbtn" onclick="setLang('fr',this)">🇫🇷 Français</button>
+    <button class="lbtn" onclick="setLang('ar',this)">🇸🇦 العربية</button>
+    <button class="lbtn" onclick="setLang('pt',this)">🇧🇷 Português</button>
+  </div>
+  <!-- ══ ANNOUNCEMENTS SLIDER ══ -->
+  <div class="ann-slider" id="ann-slider-wrap" style="max-width:440px;display:none">
+    <div class="ann-track" id="ann-track"></div>
+    <div class="ann-dots" id="ann-dots"></div>
+  </div>
+  <div class="ann-empty" id="ann-empty">📢 Matangazo ya DR. REVO yataonekana hapa</div>
+
+  <div class="reg-card" style="max-width:400px">
+    <!-- Brand header -->
+    <div style="text-align:center;margin-bottom:1.3rem">
+      <div style="font-size:3rem;margin-bottom:.3rem">🌿</div>
+      <h1 style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--gd);line-height:1">JOS <span style="color:var(--gold)">PUNGUZA</span> PRO</h1>
+      <p style="font-size:.72rem;color:var(--g6);margin-top:.3rem;font-weight:600">Mfumo wa Kibinafsi wa DR. REVO</p>
+    </div>
+    <!-- DR REVO badge -->
+    <div style="display:flex;align-items:center;gap:.7rem;background:linear-gradient(135deg,var(--gpld),#fff8e7);border:1px solid var(--gold);border-radius:var(--r);padding:.75rem .9rem;margin-bottom:1.1rem">
+      <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--g),var(--gold));display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0">👨‍⚕️</div>
+      <div><div style="font-family:'Oswald',sans-serif;font-size:.88rem;color:var(--gd);font-weight:600">DR. REVO — Mtaalamu wa Lishe</div><div style="font-size:.66rem;color:var(--g6);margin-top:.15rem">Clinical Nutritionist · Tanzania ✓ &nbsp;·&nbsp; ⚡ Matokeo Siku 3–7</div></div>
+    </div>
+    <!-- FORM — hii ndiyo muhimu -->
+    <div class="fg"><label class="fl">Jina Lako Kamili</label><input type="text" id="r-name" class="fi" placeholder="Mfano: Juma Mwangi"></div>
+    <div class="fg"><label class="fl">Namba ya WhatsApp</label><input type="tel" id="r-phone" class="fi" placeholder="+255 7XX XXX XXX"></div>
+    <div class="fg"><label class="fl">Unatoka Wapi? (Mji/Mkoa)</label><input type="text" id="r-loc" class="fi" placeholder="Mfano: Dar es Salaam, Mwanza..."></div>
+    <button class="btn-green" onclick="doRegister()" style="font-size:.82rem;line-height:1.4">📲 HIFADHI NAMBA YA DR. REVO<br>& ANZA SAFARI YA KUPUNGUA</button>
+    <p style="text-align:center;font-size:.63rem;color:var(--g4);margin-top:.65rem;line-height:1.5">🔒 Taarifa zako zinahifadhiwa kwa usalama. Utaelekezwa WhatsApp moja kwa moja.</p>
+    <a href="#" class="adm-link" onclick="openAL();return false">●</a>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 2 — CHOICE
+══════════════════════════════════════════ -->
+<div id="s-choice" class="screen">
+  <div class="lang-bar" style="background:rgba(255,255,255,.1)">
+    <span style="font-size:.8rem">🌐</span>
+    <button class="lbtn on" onclick="setLang('sw',this)">🇹🇿 Swahili</button>
+    <button class="lbtn" onclick="setLang('en',this)">🇬🇧 English</button>
+    <button class="lbtn" onclick="setLang('fr',this)">🇫🇷 Français</button>
+    <button class="lbtn" onclick="setLang('ar',this)">🇸🇦 العربية</button>
+    <button class="lbtn" onclick="setLang('pt',this)">🇧🇷 Português</button>
+  </div>
+  <div class="choice-wrap">
+    <div class="choice-card">
+      <p class="wb-text" id="c-wb">Karibu tena,</p>
+      <h2 class="wname" id="c-wname">Rafiki <span>✦</span></h2>
+      <div class="cdiv"></div>
+      <p class="cq" id="c-q">Habari ya leo? Chagua jinsi unavyotaka kutumia mfumo wetu:</p>
+      <button class="cbtn c-med" onclick="gotoMedicine()">
+        <span class="ci">💊</span>
+        <div><span id="c-m1">NIMENUNUA DAWA ZA JOS</span><small id="c-m2">Nina dawa za JOS — Ninataka VIP Challenge + Dozi zangu</small></div>
+      </button>
+      <button class="cbtn c-diet" onclick="gotoDiet()">
+        <span class="ci">🥗</span>
+        <div><span id="c-d1">NATAKA MUONGOZO WA LISHE TU</span><small id="c-d2">Sijapata dawa — Mpango wa chakula & BMI</small></div>
+      </button>
+      <a href="#" class="adm-link" onclick="openAL();return false">●</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 3 — ACTIVATION (Dawa / VIP)
+══════════════════════════════════════════ -->
+<div id="s-act" class="screen">
+  <div class="act-card">
+    <div style="text-align:center;margin-bottom:1rem">
+      <span style="font-size:2.5rem">🔑</span>
+      <h2 style="font-family:'Oswald',sans-serif;font-size:1.2rem;color:var(--gd);font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin:.4rem 0 .2rem">Ingiza Code Yako</h2>
+      <p style="font-size:.75rem;color:var(--g6);line-height:1.5">Code ya herufi 6 (STANDARD) au VIP CODE — zote zinatambuliwa otomatiki</p>
+    </div>
+    <!-- Step 1: Pay -->
+    <div class="step-box green-bg" style="margin-bottom:.7rem">
+      <div class="step-badge">📋 Hatua 1 — Lipa</div>
+      <div class="pay-box" style="background:transparent;border:none;padding:.3rem 0">
+        <div class="pay-row"><span class="pay-label">Mtoa Huduma</span><span class="pay-val">VODACOM</span></div>
+        <div class="pay-row"><span class="pay-label">Aina</span><span class="pay-val">LIPA NAMBA (M-Pesa)</span></div>
+        <div class="pay-row"><span class="pay-label">Namba ya Kulipa</span><span class="pay-num">67363327</span></div>
+        <div class="pay-row"><span class="pay-label">Mpokeaji</span><span class="pay-val">JOS NATURAL HERBS</span></div>
+        <div class="pay-row"><span class="pay-label">Kiasi</span><span class="pay-big">TSH 15,000/=</span></div>
+      </div>
+    </div>
+    <!-- Step 2: Screenshot -->
+    <div class="step-box gray-bg" style="margin-bottom:.7rem">
+      <div class="step-badge" style="background:var(--ora)">📱 Hatua 2 — Tuma Screenshot</div>
+      <p style="font-size:.75rem;color:var(--g6);line-height:1.5;margin:.4rem 0 .6rem">Baada ya kulipa, piga screenshot ya uthibitisho na ipeleke WhatsApp: <strong style="color:var(--gd)">+255652421286</strong></p>
+      <button class="btn-wa" onclick="sendPayWA()">📲 Tuma Screenshot — WhatsApp DR. REVO</button>
+    </div>
+    <!-- Step 3: Enter code -->
+    <div class="step-box green-bg">
+      <div class="step-badge">🔑 Hatua 3 — Ingiza Code</div>
+      <p style="font-size:.73rem;color:var(--g6);margin:.4rem 0 .6rem">Baada ya DR. REVO kukupa code yako, iingize hapa:</p>
+      <input type="text" id="act-code" class="code-input" placeholder="ABC123" maxlength="20">
+      <button class="btn-green" onclick="verifyCode()" style="margin-bottom:0">✓ THIBITISHA CODE YANGU</button>
+      <div id="act-err" class="act-err" style="margin-top:.5rem"></div>
+    </div>
+    <button class="btn-plain" style="margin-top:.7rem" onclick="SS('s-choice')">← Rudi nyuma</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 4 — DIET PAYMENT
+══════════════════════════════════════════ -->
+<div id="s-diet" class="screen">
+  <div class="diet-card">
+    <div style="text-align:center;margin-bottom:1.2rem">
+      <span style="font-size:2rem;display:block;margin-bottom:.3rem">🥗</span>
+      <h2 style="font-family:'Oswald',sans-serif;font-size:1.3rem;color:var(--gd);font-weight:800;text-transform:uppercase">MUONGOZO WA LISHE</h2>
+      <p style="font-size:.75rem;color:var(--g6);margin-top:.2rem">Chagua mpango unaokufaa</p>
+    </div>
+
+    <!-- ══ SHARE CHALLENGE — Pata Access Bure ══ -->
+    <div style="background:linear-gradient(135deg,#1a0050,#3a0090,#6200ea);border-radius:var(--r);padding:1.1rem;margin-bottom:1rem;color:#fff;position:relative;overflow:hidden">
+      <div style="position:absolute;top:-15px;right:-15px;width:70px;height:70px;background:rgba(255,255,255,.08);border-radius:50%"></div>
+      <div style="position:relative;z-index:1">
+        <div style="display:inline-block;background:#ffab00;color:#000;font-size:.6rem;font-weight:900;padding:.2rem .65rem;border-radius:50px;margin-bottom:.4rem;letter-spacing:.07em;text-transform:uppercase">🎯 NJIA YA BURE</div>
+        <h3 style="font-family:'Oswald',sans-serif;font-size:1rem;font-weight:800;margin-bottom:.25rem;line-height:1.2">SHARE APP → PATA ACCESS BURE!</h3>
+        <p style="font-size:.7rem;color:rgba(255,255,255,.78);line-height:1.5;margin-bottom:.55rem">Share App hii kwa marafiki — kila share 1 = pointi 1.<br>Share <strong style="color:#ffab00">50</strong> → Mwezi 1 Bure &nbsp;|&nbsp; Share <strong style="color:#7fff7f">100</strong> → Mwezi 2 Bure</p>
+        <!-- Progress -->
+        <div style="margin-bottom:.55rem">
+          <div style="display:flex;justify-content:space-between;font-size:.62rem;color:rgba(255,255,255,.55);margin-bottom:.2rem">
+            <span>Shares za leo: <strong style="color:#ffab00" id="diet-share-today">0</strong></span>
+            <span>Jumla yote: <strong style="color:#7fff7f" id="diet-share-total">0</strong></span>
+          </div>
+          <div style="height:7px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden">
+            <div id="diet-share-bar" style="height:100%;background:linear-gradient(to right,#ffab00,#7fff7f);border-radius:4px;width:0%;transition:width .5s"></div>
+          </div>
+          <div style="font-size:.6rem;color:rgba(255,255,255,.5);margin-top:.18rem;text-align:center" id="diet-share-txt">Bado haujashare leo</div>
+        </div>
+        <button onclick="dietShare()" style="width:100%;padding:.8rem;background:linear-gradient(135deg,#ffab00,#ff6f00);color:#000;font-size:.76rem;font-weight:900;border-radius:var(--rs);border:none;cursor:pointer;text-transform:uppercase;letter-spacing:.05em">📣 SHARE SASA — PATA ACCESS BURE</button>
+        <p style="font-size:.58rem;color:rgba(255,255,255,.38);text-align:center;margin-top:.3rem" id="diet-share-note">Unaweza kushare hadi mara 50 kwa siku. Kila share ni tofauti!</p>
+      </div>
+    </div>
+
+    <!-- Free trial -->
+    <div style="background:linear-gradient(135deg,var(--gpale),#c8f5d8);border:2px solid var(--g);border-radius:var(--r);padding:1rem;margin-bottom:.9rem;position:relative;overflow:hidden">
+      <div style="position:absolute;top:0;right:0;background:var(--g);color:#fff;font-size:.58rem;font-weight:900;padding:.18rem .65rem;border-radius:0 var(--r) 0 8px;letter-spacing:.06em">BURE</div>
+      <div style="font-family:'Oswald',sans-serif;font-size:.95rem;color:var(--gd);font-weight:700;text-transform:uppercase;margin-bottom:.25rem">🎁 Jaribu Bure — Siku 7</div>
+      <p style="font-size:.73rem;color:var(--g6);line-height:1.5;margin-bottom:.6rem">BMI Calculator, Chakula cha Kila Siku, Water Tracker — yote bure kwa siku 7!</p>
+      <!-- Countdown -->
+      <div class="countdown-box" id="trial-cd-box">
+        <span style="font-size:1.2rem">⏳</span>
+        <div>
+          <div style="font-size:.62rem;font-weight:700;color:var(--gd);text-transform:uppercase;letter-spacing:.05em">Wakati Unaobaki</div>
+          <div class="cd-timer" id="trial-timer">7 Siku 00:00:00</div>
+        </div>
+      </div>
+      <button class="btn-green" onclick="startTrial()">✅ ANZA BURE — SIKU 7</button>
+    </div>
+    <div class="divider-or"><span>AU LIPIA SASA</span></div>
+    <!-- Month 1 -->
+    <div class="plan-box m1">
+      <div style="font-family:'Oswald',sans-serif;font-size:.95rem;color:#e65100;font-weight:700;text-transform:uppercase;margin-bottom:.5rem">🔥 Mwezi 1 — Fat Incinerator</div>
+      <div style="background:rgba(255,255,255,.75);border-radius:var(--rs);padding:.65rem;margin-bottom:.65rem">
+        <div style="display:flex;justify-content:space-between;font-size:.75rem;padding:.22rem 0;border-bottom:1px dashed rgba(230,81,0,.2)"><span style="color:var(--g6);font-weight:600">Lipa Namba</span><span style="font-weight:900;color:#e65100;font-size:.88rem">67363327</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:.75rem;padding:.22rem 0;border-bottom:1px dashed rgba(230,81,0,.2)"><span style="color:var(--g6);font-weight:600">Mtoa Huduma</span><span style="font-weight:700">VODACOM M-Pesa</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:.75rem;padding:.22rem 0;border-bottom:1px dashed rgba(230,81,0,.2)"><span style="color:var(--g6);font-weight:600">Mpokeaji</span><span style="font-weight:700">JOS NATURAL HERBS</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:.75rem;padding:.22rem 0"><span style="color:var(--g6);font-weight:600">Kiasi</span><span style="font-weight:900;font-size:1.05rem;color:var(--gd)">TSH 15,000/=</span></div>
+      </div>
+      <button class="btn-wa" style="margin-bottom:.4rem" onclick="payWA('m1')">📲 Tuma Screenshot WhatsApp</button>
+      <button class="btn-outline" onclick="SS('s-act')" style="font-size:.73rem;padding:.65rem">🔑 Nina Code Yangu — Ingiza</button>
+    </div>
+    <!-- Month 2 -->
+    <div class="plan-box m2">
+      <div style="font-family:'Oswald',sans-serif;font-size:.92rem;color:#4a148c;font-weight:700;text-transform:uppercase;margin-bottom:.3rem">💪 Mwezi 2 — Body Sculpting</div>
+      <p style="font-size:.72rem;color:#5c2f8c;line-height:1.4;margin-bottom:.6rem">Lipia baada ya kukamilisha Mwezi 1. Namba sawa: <strong>67363327</strong></p>
+      <button class="btn-wa" onclick="payWA('m2')">📲 Tuma Screenshot WhatsApp</button>
+    </div>
+    <button class="btn-plain" onclick="SS('s-choice')">← Rudi nyuma</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 5 — LOCK (Trial expired)
+══════════════════════════════════════════ -->
+<div id="s-lock" class="screen">
+  <div class="lock-card">
+    <span style="font-size:4rem;display:block;margin-bottom:.4rem;animation:bI 2s ease-in-out infinite">🔒</span>
+    <h3 class="lock-title">TRIAL IMEISHA!</h3>
+    <p style="font-size:.82rem;color:var(--g6);line-height:1.6;margin-bottom:1.1rem">Siku 7 za bure zimekwisha. Lipia TSH 15,000/= kupata Activation Code yako.</p>
+    <div class="pay-box" style="margin-bottom:1rem">
+      <div class="pay-row"><span class="pay-label">Lipa Namba</span><span class="pay-num">67363327</span></div>
+      <div class="pay-row"><span class="pay-label">Mtoa</span><span class="pay-val">VODACOM M-Pesa</span></div>
+      <div class="pay-row"><span class="pay-label">Mpokeaji</span><span class="pay-val">JOS NATURAL HERBS</span></div>
+      <div class="pay-row"><span class="pay-label">Kiasi</span><span class="pay-big">TSH 15,000/=</span></div>
+    </div>
+    <button class="btn-wa" style="margin-bottom:.6rem" onclick="payWA('lock')">📱 Tuma Screenshot — WhatsApp</button>
+    <button class="btn-outline" onclick="SS('s-act')">🔑 Nina Code Yangu</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 6 — DASHBOARD
+══════════════════════════════════════════ -->
+<div id="s-dash" class="screen">
+  <div class="dash-head">
+    <div class="head-top">
+      <div class="app-brand">
+        <span style="font-size:1.1rem">🌿</span>
+        <div><div class="app-brand-text">JOS <span>PUNGUZA</span> PRO</div><div class="app-brand-sub">by DR. REVO</div></div>
+      </div>
+      <div class="head-right">
+        <button class="notif-btn" onclick="switchTab('home')" title="Ujumbe"><span style="font-size:1.15rem">🔔</span><span class="nd" id="nd"></span></button>
+        <span class="stat-badge"><span class="stat-dot"></span>ACTIVE</span>
+      </div>
+    </div>
+    <div class="head-greet">
+      <p class="greet-time" id="d-gtime">Habari za asubuhi,</p>
+      <h2 class="greet-name" id="d-gname">Rafiki <span>✦</span></h2>
+      <p class="greet-tag" id="d-gtag">Mfumo wako wa DR. REVO uko tayari</p>
+    </div>
+  </div>
+  <div class="speed-bar">
+    <span style="font-size:1.5rem;flex-shrink:0">⚡</span>
+    <div><strong style="display:block;font-size:.8rem;font-weight:900;color:#fff;text-transform:uppercase;letter-spacing:.04em">MATOKEO NDANI YA SIKU 3-7 PEKEE</strong><small style="font-size:.66rem;color:rgba(255,255,255,.82);font-weight:500">Fuata mpango huu kwa usahihi — DR. REVO anadhamini</small></div>
+  </div>
+  <div id="d-trial-bar" class="trial-bar hidden"><span>⏳</span><span>Siku <strong id="d-trial-days">7</strong> zimebaki — Trial</span><span>⚠️</span></div>
+
+  <!-- ── TAB: HOME ── -->
+  <div id="t-home" class="dcontent on">
+    <!-- Broadcast media -->
+    <div id="broadcast-home" style="margin:1.1rem 1.2rem 0"></div>
+    <!-- Water tracker -->
+    <div class="ds" style="margin-top:1.1rem">
+      <div class="section-bar"><span class="si">💧</span><span class="sh">Water Tracker — Leo</span></div>
+      <div class="card">
+        <div class="w-num"><span id="w-count">0</span><span>/ 8 Glasi</span></div>
+        <p style="font-size:.68rem;color:var(--g4);text-align:center;margin-top:.18rem;font-weight:500">Lengo la Kila Siku — Kumbusho la Sauti</p>
+        <div class="wbar"><div class="wbar-fill" id="w-bar"></div></div>
+        <div class="wgrid" id="w-grid"></div>
+        <div class="w-btns">
+          <button class="btn-green" style="font-size:.75rem;padding:.7rem" onclick="addWater()">+ Ongeza Glasi</button>
+          <button style="padding:.7rem;background:var(--g1);color:var(--g6);font-size:.75rem;font-weight:700;border-radius:var(--rs);cursor:pointer;transition:var(--tr)" onclick="resetWater()">↺ Anza Upya</button>
+        </div>
+      </div>
+    </div>
+    <!-- BMI -->
+    <div class="ds">
+      <div class="section-bar"><span class="si">📊</span><span class="sh">BMI Calculator</span></div>
+      <div class="card">
+        <div class="bmi-row">
+          <div class="bmi-ig"><label>Uzito (kg)</label><input type="number" id="bmi-w" placeholder="75"></div>
+          <div class="bmi-ig"><label>Urefu (cm)</label><input type="number" id="bmi-h" placeholder="170"></div>
+        </div>
+        <button class="btn-green" style="font-size:.8rem;padding:.85rem" onclick="calcBMI()">🔬 HESABU BMI YANGU</button>
+        <div class="bmi-result" id="bmi-res">
+          <div class="bmi-num" id="bmi-num">—</div>
+          <div class="bmi-cat" id="bmi-cat"></div>
+          <div class="bmi-adv" id="bmi-adv"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Share challenge -->
+    <div class="ds">
+      <div class="section-bar"><span class="si">📣</span><span class="sh">Share & Pata Bure</span></div>
+      <div class="share-card">
+        <div style="position:relative;z-index:1">
+          <div class="share-badge">🎯 SHARE APP — PATA CHALLENGE BURE</div>
+          <h3 class="share-title">Share 50 → Mwezi 1 BURE<br>Share 100 → Mwezi 2 BURE</h3>
+          <div class="share-pbar-wrap">
+            <div style="display:flex;justify-content:space-between;font-size:.63rem;color:rgba(255,255,255,.55);margin-bottom:.22rem">
+              <span>Shares zangu: <strong style="color:#ffab00" id="share-count-disp">0</strong></span>
+              <span>Lengo: 100</span>
+            </div>
+            <div class="share-pbar-bg"><div class="share-pbar-fill" id="share-pbar"></div></div>
+            <div style="font-size:.6rem;color:rgba(255,255,255,.5);margin-top:.18rem;text-align:center" id="share-txt">0/50 → Mwezi 1 Bure &nbsp;|&nbsp; 0/100 → Mwezi 2 Bure</div>
+          </div>
+          <button onclick="doShare()" style="width:100%;padding:.82rem;background:linear-gradient(135deg,#ffab00,#ff6f00);color:#000;font-size:.76rem;font-weight:900;border-radius:var(--rs);border:none;cursor:pointer;text-transform:uppercase;letter-spacing:.05em">📣 SHARE APP SASA — BONYEZA HAPA</button>
+          <p style="font-size:.58rem;color:rgba(255,255,255,.4);text-align:center;margin-top:.35rem">Share 1 kwa siku (24hr cooldown). Usijaribu mara mbili!</p>
+        </div>
+      </div>
+    </div>
+    <!-- Challenge invites -->
+    <div class="ds">
+      <div class="section-bar"><span class="si">🏆</span><span class="sh">Jiunge na Challenge</span></div>
+      <div id="ch-m1" class="ch-card" style="background:linear-gradient(135deg,#0f2a0a,#1a5a22)">
+        <div style="position:relative;z-index:1">
+          <span class="ch-badge">🔥 MWEZI WA 1</span>
+          <h3 class="ch-title">FAT INCINERATOR CHALLENGE</h3>
+          <p class="ch-desc">Wiki 4 za kupoteza mafuta haraka. Chakula maalum kila wiki.</p>
+          <div class="ch-price">TSH 15,000/= <span style="font-size:.7rem;color:rgba(255,255,255,.6);font-weight:400">Mwezi 1</span></div>
+          <button class="btn-wa" onclick="payWA('m1')">📲 Lipia — WhatsApp</button>
+        </div>
+      </div>
+      <div id="ch-m2" class="ch-card" style="background:linear-gradient(135deg,#2a0050,#5a1a9e)">
+        <div style="position:relative;z-index:1">
+          <span class="ch-badge" style="background:#7b1fa2">💪 MWEZI WA 2</span>
+          <h3 class="ch-title">BODY SCULPTING CHALLENGE</h3>
+          <p class="ch-desc">Wiki 5–8 za kuchonga mwili. Vyakula vipya kabisa.</p>
+          <div class="ch-price">TSH 15,000/= <span style="font-size:.7rem;color:rgba(255,255,255,.6);font-weight:400">Mwezi 2</span></div>
+          <button class="btn-wa" onclick="payWA('m2')">📲 Lipia — WhatsApp</button>
+        </div>
+      </div>
+      <div id="ch-vip" class="ch-card" style="background:linear-gradient(135deg,#3a2000,#7a5000)">
+        <div style="position:relative;z-index:1">
+          <span class="ch-badge" style="background:linear-gradient(135deg,var(--gold),var(--gda))">👑 VIP — DAWA + MIEZI 2</span>
+          <h3 class="ch-title">JOS HERBAL SYNERGY VIP</h3>
+          <p class="ch-desc">Dawa za JOS + Lishe ya Miezi 2 + Synergy Foods. Matokeo haraka zaidi!</p>
+          <button class="btn-gold" onclick="payWA('vip')" style="display:flex;align-items:center;justify-content:center;gap:.4rem">👑 Nunua Dawa — Pata VIP CODE</button>
+        </div>
+      </div>
+    </div>
+  </div><!-- /t-home -->
+
+  <!-- ── TAB: MEALS ── -->
+  <div id="t-meals" class="dcontent">
+    <div class="ds" style="margin-top:1.1rem">
+      <div class="section-bar"><span class="si">🍽️</span><span class="sh">Mpango wa Chakula</span></div>
+      <div class="phase-tabs">
+        <button class="ptab on" id="pt0" onclick="switchPhase(0,this)">🌿 Wiki 0<br><small>DETOX BURE</small></button>
+        <button class="ptab" id="pt1" onclick="switchPhase(1,this)">🔥 Mwezi 1<br><small>FAT BURN</small></button>
+        <button class="ptab" id="pt2" onclick="switchPhase(2,this)">💪 Mwezi 2<br><small>SCULPTING</small></button>
+        <button class="ptab vip" id="ptvip" onclick="switchPhase('vip',this)">👑 VIP<br><small>DAWA+LISHE</small></button>
+      </div>
+      <!-- Phase 0 -->
+      <div class="phase on" id="ph-0">
+        <div class="ph-header" style="background:linear-gradient(135deg,var(--gpale),#b8f5cc);border:1px solid var(--g)">
+          <span class="ph-badge" style="background:var(--g)">WIKI YA 0 — BURE</span>
+          <h3 class="ph-title">🌿 General Detox Challenge</h3>
+          <p class="ph-goal">🎯 LENGO: Safisha mwili, pungua uvimbe. Kupoteza kilo 0.5–1.5 wiki hii.</p>
+        </div>
+        <div class="card">
+          <div class="meal-day-tabs" style="display:flex;gap:.32rem;overflow-x:auto;padding-bottom:.35rem;margin-bottom:.85rem;scrollbar-width:none" id="p0tabs">
+            <button class="ptab on" style="font-size:.6rem;padding:.38rem .7rem" onclick="switchDay('p0m',this,'p0tabs')">Juma.</button>
+            <button class="ptab" style="font-size:.6rem;padding:.38rem .7rem" onclick="switchDay('p0t',this,'p0tabs')">Juann.</button>
+            <button class="ptab" style="font-size:.6rem;padding:.38rem .7rem" onclick="switchDay('p0w',this,'p0tabs')">Juano.</button>
+            <button class="ptab" style="font-size:.6rem;padding:.38rem .7rem" onclick="switchDay('p0th',this,'p0tabs')">Alh.</button>
+            <button class="ptab" style="font-size:.6rem;padding:.38rem .7rem" onclick="switchDay('p0f',this,'p0tabs')">Ijum.</button>
+            <button class="ptab" style="font-size:.6rem;padding:.38rem .7rem" onclick="switchDay('p0s',this,'p0tabs')">Jmos.</button>
+            <button class="ptab" style="font-size:.6rem;padding:.38rem .7rem" onclick="switchDay('p0su',this,'p0tabs')">Jpili</button>
+          </div>
+          <div id="p0m" class="pday on"><div class="mt-block"><div class="mt-label">🌅 Asubuhi</div><ul class="mi"><li>Maji ya joto + limao mzima (DETOX)</li><li>Uji wa mtama bila sukari + asali kidogo</li><li>Yai moja la kuchemsha</li></ul></div><div class="mt-block lu"><div class="mt-label">☀️ Mchana</div><ul class="mi"><li>Samaki wa kuchemsha 150g (BILA mafuta)</li><li>Sukuma wiki + mchicha uliochemshwa</li><li>Ugali mdogo wa dona (robo tu)</li></ul></div><div class="mt-block di"><div class="mt-label">🌙 Jioni</div><ul class="mi"><li>Supu ya mboga bila nyama + tangawizi</li><li>Avokado nusu</li><li>STOP kula saa 8 usiku</li></ul></div></div>
+          <div id="p0t" class="pday"><div class="mt-block"><div class="mt-label">🌅 Asubuhi</div><ul class="mi"><li>Maji 2 glasi + tangawizi iliyopondwa</li><li>Smoothie: ndizi, spinachi, maji ya nazi</li><li>Karanga wazima vijiko 2</li></ul></div><div class="mt-block lu"><div class="mt-label">☀️ Mchana</div><ul class="mi"><li>Kuku bila ngozi 150g (kuiva)</li><li>Saladi ya nyanya, tango, vitunguu + limao</li><li>Mchele mwekundu kikombe nusu</li></ul></div><div class="mt-block di"><div class="mt-label">🌙 Jioni</div><ul class="mi"><li>Mayai 2 scrambled (bila siagi)</li><li>Chai ya mchaichai (lemongrass)</li><li>Maji 1 glasi kabla kulala</li></ul></div></div>
+          <div id="p0w" class="pday"><div class="mt-block"><div class="mt-label">🌅 Asubuhi</div><ul class="mi"><li>Oatmeal na mbegu za chia</li><li>Tofaa moja zima (fiber)</li><li>Maji 2 glasi kwanza</li></ul></div><div class="mt-block lu"><div class="mt-label">☀️ Mchana</div><ul class="mi"><li>Maharagwe ya kuchemsha</li><li>Mchicha + chapati ya unga kamili</li><li>Mchuzi wa nyanya bila mafuta</li></ul></div><div class="mt-block di"><div class="mt-label">🌙 Jioni</div><ul class="mi"><li>Samaki wa kuoka mdogo</li><li>Tango zima + supu ya karoti</li><li>Chai ya tangawizi</li></ul></div></div>
+          <div id="p0th" class="pday"><div class="mt-block"><div class="mt-label">🌅 Asubuhi</div><ul class="mi"><li>Uji wa wimbi na asali</li><li>Papai au embe dogo</li><li>Maji + chumvi ya bahari kidogo</li></ul></div><div class="mt-block lu"><div class="mt-label">☀️ Mchana</div><ul class="mi"><li>Nyama konda 100g + viazi vitamu</li><li>Saladi ya avokado na nyanya</li><li>Maji ya nazi</li></ul></div><div class="mt-block di"><div class="mt-label">🌙 Jioni</div><ul class="mi"><li>Dengu ya tangawizi</li><li>Mkate wa unga kamili 1 slice</li><li>Chai ya hibiscus</li></ul></div></div>
+          <div id="p0f" class="pday"><div class="mt-block"><div class="mt-label">🌅 Asubuhi</div><ul class="mi"><li>Uji wa mtama + maziwa ya soya</li><li>Yai moja la kuchemsha</li><li>Mdalasini kwenye uji</li></ul></div><div class="mt-block lu"><div class="mt-label">☀️ Mchana</div><ul class="mi"><li>Samaki wa bahari (tuna/sardinesi)</li><li>Ugali wa dona + sukuma wiki</li><li>Mchuzi wa nyanya na vitunguu</li></ul></div><div class="mt-block di"><div class="mt-label">🌙 Jioni</div><ul class="mi"><li>Supu ya mboga (spinachi, karoti, celery)</li><li>HAKUNA WANGA usiku</li><li>Maji 2 glasi + lala mapema</li></ul></div></div>
+          <div id="p0s" class="pday"><div class="mt-block"><div class="mt-label">🌅 Asubuhi</div><ul class="mi"><li>Juisi ya malimao + tangawizi + asali</li><li>Karanga za kuchemsha (kikombe nusu)</li><li>Maji 3 glasi kwanza</li></ul></div><div class="mt-block lu"><div class="mt-label">☀️ Mchana</div><ul class="mi"><li>Kuku wa kupika na mboga</li><li>Pilau ya mchele mwekundu + saladi</li><li>Maji ya matunda ya asili</li></ul></div><div class="mt-block di"><div class="mt-label">🌙 Jioni</div><ul class="mi"><li>Kuku + mboga (kiasi kidogo)</li><li>STOP saa 8 usiku</li><li>Chai ya chamomile</li></ul></div></div>
+          <div id="p0su" class="pday"><div class="mt-block"><div class="mt-label">🌅 Asubuhi</div><ul class="mi"><li>Pancakes ya banana + unga wa oat</li><li>Asali kidogo + juice ya machungwa</li></ul></div><div class="mt-block lu"><div class="mt-label">☀️ Mchana</div><ul class="mi"><li>Chakula cha familia — kiasi kidogo</li><li>Mboga lazima ziwepo</li><li>Maji badala ya vinywaji vya sukari</li></ul></div><div class="mt-block di"><div class="mt-label">🌙 18:00 — DETOX DAY</div><ul class="mi"><li>Supu ya mboga peke yake</li><li>Tangawizi + limao kwenye maji ya moto</li><li>Lala mapema</li></ul></div></div>
+        </div>
+      </div>
+      <!-- Phase 1 lock/content -->
+      <div class="phase" id="ph-1">
+        <div class="phase-lock" id="ph1-lock">
+          <span style="font-size:3rem;display:block;margin-bottom:.4rem">🔒</span>
+          <h3>MWEZI WA 1 UMEFUNGWA</h3>
+          <div style="display:inline-block;background:var(--ora);color:#fff;font-size:.62rem;font-weight:800;padding:.18rem .65rem;border-radius:50px;margin-bottom:.6rem;letter-spacing:.06em;text-transform:uppercase">🔥 FAT INCINERATOR CHALLENGE</div>
+          <p>Lipia <strong style="color:var(--gl2)">TSH 15,000/=</strong> kupitia VODACOM Lipa Namba <strong style="color:var(--gl2)">67363327</strong> (JOS NATURAL HERBS) kisha tuma screenshot WhatsApp upate STANDARD CODE.</p>
+          <button class="btn-wa" onclick="payWA('m1')" style="margin-bottom:.45rem">📲 Lipia Sasa — WhatsApp</button>
+          <button class="btn-outline" onclick="SS('s-act')" style="border-color:rgba(255,255,255,.3)!important;color:rgba(255,255,255,.7)">🔑 Nina Code Yangu</button>
+        </div>
+        <div class="phase-inner" id="ph1-inner">
+          <div class="ph-header" style="background:linear-gradient(135deg,#fff3e0,#ffe0b2);border:1px solid var(--ora)">
+            <span class="ph-badge" style="background:var(--ora)">MWEZI WA 1 — TSH 15,000</span>
+            <h3 class="ph-title">🔥 Fat Incinerator Challenge</h3>
+            <p class="ph-goal">🎯 LENGO: Kupoteza kilo 4–8. Wiki 4 zenye vyakula tofauti na mbinu za metabolism.</p>
+          </div>
+          <div class="week-tabs" id="m1wtabs">
+            <button class="wtab on" onclick="switchWeek('m1w1',this,'m1wtabs')">WIKI 1<br><small>Detox Kali</small></button>
+            <button class="wtab" onclick="switchWeek('m1w2',this,'m1wtabs')">WIKI 2<br><small>Protein Focus</small></button>
+            <button class="wtab" onclick="switchWeek('m1w3',this,'m1wtabs')">WIKI 3<br><small>Fiber Power</small></button>
+            <button class="wtab" onclick="switchWeek('m1w4',this,'m1wtabs')">WIKI 4<br><small>Consolidation</small></button>
+          </div>
+          <div class="wk on card" id="m1w1"><div class="wk-goal" style="background:#fff3e0;border-left:4px solid var(--ora)">🎯 Wiki 1: Ondoa mafuta ya tumbo — Wanga KIDOGO, Protini NYINGI</div><div class="mt-block"><div class="mt-label">🌅 Asubuhi</div><ul class="mi"><li>Maji ya moto + limao + pilipili nyekundu kidogo</li><li>Mayai 2–3 (bila siagi) + spinachi</li><li>Chai ya kijani bila sukari</li></ul></div><div class="mt-block lu"><div class="mt-label">☀️ Mchana</div><ul class="mi"><li>Kuku 200g au samaki 200g</li><li>Saladi kubwa (limao tu — bila dressing)</li><li>HAKUNA wanga wiki hii yote</li><li>Avokado nusu</li></ul></div><div class="mt-block di"><div class="mt-label">🌙 Jioni (Kabla 19:30)</div><ul class="mi"><li>Supu ya nyama konda na mboga (bila wanga)</li><li>Chai ya tangawizi + mdalasini</li></ul></div></div>
+          <div class="wk card" id="m1w2"><div class="wk-goal" style="background:#e8f5e9;border-left:4px solid var(--g)">🎯 Wiki 2: Jenga misuli — Protini + Mboga za kijani</div><div class="mt-block"><div class="mt-label">🌅 Asubuhi</div><ul class="mi"><li>Maji 2 glasi + uji wa oat na mbegu za chia</li><li>Mayai 2 + karanga vijiko 1</li><li>Tofaa moja</li></ul></div><div class="mt-block lu"><div class="mt-label">☀️ Mchana</div><ul class="mi"><li>Kuku wa kuoka na pilipili hoho 180g</li><li>Maharage ya kuchemsha (kikombe nusu)</li><li>Saladi ya mboga 5 tofauti + limao</li><li>Mchele mwekundu (robo kikombe TU)</li></ul></div><div class="mt-block di"><div class="mt-label">🌙 Jioni</div><ul class="mi"><li>Samaki wa kuoka + mchicha</li><li>Supu ya dengu na tangawizi</li><li>Maji ya joto + asali + mdalasini</li></ul></div></div>
+          <div class="wk card" id="m1w3"><div class="wk-goal" style="background:#f3e5f5;border-left:4px solid #9c27b0">🎯 Wiki 3: Fiber Power — Safisha utumbo</div><div class="mt-block"><div class="mt-label">🌅 Asubuhi</div><ul class="mi"><li>Smoothie ya kijani: spinachi + tango + limao</li><li>Mbegu za flaxseed vijiko 1 + maji</li><li>Yai moja la kuchemsha</li></ul></div><div class="mt-block lu"><div class="mt-label">☀️ Mchana</div><ul class="mi"><li>Saladi KUBWA: lettuce, spinachi, karoti, beets, tango</li><li>Kuku au samaki 150g juu ya saladi</li><li>Mafuta ya mizeituni + limao</li></ul></div><div class="mt-block di"><div class="mt-label">🌙 Jioni</div><ul class="mi"><li>Supu ya mboga 5 tofauti</li><li>Protini ndogo: yai 1 au kuku 100g</li><li>HAKUNA wanga usiku</li></ul></div></div>
+          <div class="wk card" id="m1w4"><div class="wk-goal" style="background:#e3f2fd;border-left:4px solid #2196f3">🎯 Wiki 4: Consolidation — Dumisha matokeo</div><div class="mt-block"><div class="mt-label">🌅 Asubuhi</div><ul class="mi"><li>Chaguo lako bora (oat/uji/smoothie)</li><li>Protini 2 + matunda mawili</li></ul></div><div class="mt-block lu"><div class="mt-label">☀️ Mchana</div><ul class="mi"><li>Protini 180g + mboga + mchele mwekundu 1/4</li><li>Mboga za rangi tofauti</li></ul></div><div class="mt-block di"><div class="mt-label">🌙 Jioni</div><ul class="mi"><li>Mlo mwepesi: samaki / kuku + mboga</li><li>Chai ya hibiscus + tangawizi</li><li>🏆 Wiki 4 kamili!</li></ul></div></div>
+        </div>
+      </div>
+      <!-- Phase 2 -->
+      <div class="phase" id="ph-2">
+        <div class="phase-lock" id="ph2-lock">
+          <span style="font-size:3rem;display:block;margin-bottom:.4rem">🔒</span>
+          <h3>MWEZI WA 2 UMEFUNGWA</h3>
+          <div style="display:inline-block;background:#7b1fa2;color:#fff;font-size:.62rem;font-weight:800;padding:.18rem .65rem;border-radius:50px;margin-bottom:.6rem;text-transform:uppercase">💪 BODY SCULPTING</div>
+          <p>Lipia <strong style="color:var(--gl2)">TSH 15,000/=</strong> tena au tumia VIP CODE kupata Wiki 5–8.</p>
+          <button class="btn-wa" onclick="payWA('m2')" style="margin-bottom:.45rem">📲 Lipia Mwezi 2</button>
+          <button class="btn-outline" onclick="SS('s-act')" style="border-color:rgba(255,255,255,.3)!important;color:rgba(255,255,255,.7)">🔑 Nina Code ya Mwezi 2</button>
+        </div>
+        <div class="phase-inner" id="ph2-inner">
+          <div class="ph-header" style="background:linear-gradient(135deg,#ede7f6,#d1c4e9);border:1px solid #7b1fa2">
+            <span class="ph-badge" style="background:#7b1fa2">MWEZI WA 2 — TSH 15,000</span>
+            <h3 class="ph-title">💪 Body Sculpting Challenge</h3>
+            <p class="ph-goal">🎯 LENGO: Bonyeza misuli, toa mafuta ya mwisho. Wiki 5–8 vyakula vipya kabisa.</p>
+          </div>
+          <div class="week-tabs" id="m2wtabs">
+            <button class="wtab on" onclick="switchWeek('m2w5',this,'m2wtabs')">WIKI 5<br><small>Lean Muscle</small></button>
+            <button class="wtab" onclick="switchWeek('m2w6',this,'m2wtabs')">WIKI 6<br><small>Anti-Inflam</small></button>
+            <button class="wtab" onclick="switchWeek('m2w7',this,'m2wtabs')">WIKI 7<br><small>Metabolic</small></button>
+            <button class="wtab" onclick="switchWeek('m2w8',this,'m2wtabs')">WIKI 8<br><small>FINALE</small></button>
+          </div>
+          <div class="wk on card" id="m2w5"><div class="wk-goal" style="background:#ede7f6;border-left:4px solid #7b1fa2">🎯 Wiki 5: Lean Muscle + Intermittent Fasting</div><div class="mt-block"><div class="mt-label">🌅 08:00 (IF — maji tu hadi 08:00)</div><ul class="mi"><li>Chai ya kijani tu 06:00–08:00</li><li>08:00: Mayai 3 + avokado nusu + tomato</li></ul></div><div class="mt-block lu"><div class="mt-label">☀️ Mchana</div><ul class="mi"><li>Nyama ya ng'ombe konda 200g — grilled</li><li>Viazi vitamu vya kuoka</li><li>Broccoli + karoti vya kuchemsha kidogo</li><li>Mafuta ya mizeituni vijiko 1</li></ul></div><div class="mt-block di"><div class="mt-label">🌙 18:00 — MAPEMA (fasting ianze)</div><ul class="mi"><li>Samaki wa kuoka + saladi ya spinachi</li><li>Chai ya kijani + mdalasini</li></ul></div></div>
+          <div class="wk card" id="m2w6"><div class="wk-goal" style="background:#e8f5e9;border-left:4px solid #388e3c">🎯 Wiki 6: Anti-Inflammatory — Punguza maumivu</div><div class="mt-block"><div class="mt-label">🌅 Asubuhi</div><ul class="mi"><li>Golden Milk: maziwa ya nazi + manjano + asali</li><li>Oat porridge na blueberries au embe</li></ul></div><div class="mt-block lu"><div class="mt-label">☀️ Mchana</div><ul class="mi"><li>Samaki wa bahari (omega-3): tuna/sardinesi</li><li>Saladi na almonds</li><li>Quinoa robo kikombe</li><li>Manjano kwenye chakula</li></ul></div><div class="mt-block di"><div class="mt-label">🌙 Jioni</div><ul class="mi"><li>Supu ya mfupa (bone broth) na mboga</li><li>Pilipili hoho rangi 3 — vitamini C</li><li>Chai ya camomile na asali</li></ul></div></div>
+          <div class="wk card" id="m2w7"><div class="wk-goal" style="background:#fff8e1;border-left:4px solid #f57f17">🎯 Wiki 7: Metabolic Boost — Ongeza moto wa mwili</div><div class="mt-block"><div class="mt-label">🌅 Asubuhi</div><ul class="mi"><li>Maji baridi glasi 2 (boost metabolism 30%)</li><li>Smoothie: spinachi + tofaa + tangawizi + pilipili</li></ul></div><div class="mt-block lu"><div class="mt-label">☀️ Mchana</div><ul class="mi"><li>Kuku + lemon pepper 200g</li><li>Mboga za rangi 5 kwenye mafuta ya mizeituni</li><li>Mchele mwekundu kikombe nusu TU</li></ul></div><div class="mt-block di"><div class="mt-label">🌙 Jioni</div><ul class="mi"><li>Steak ya nyama konda 150g au samaki</li><li>Asparagus au broccoli</li><li>HAKUNA sukari siku hii yote</li></ul></div></div>
+          <div class="wk card" id="m2w8"><div class="wk-goal" style="background:linear-gradient(135deg,#fff8e1,#f3e5f5);border-left:4px solid var(--gold)">🏆 Wiki 8: GRAND FINALE — Umefika!</div><div class="mt-block"><div class="mt-label">🌅 Asubuhi</div><ul class="mi"><li>Chagua mlo bora uliojifunza</li><li>Maji + protini + mboga — kanuni ya maisha</li></ul></div><div class="mt-block lu"><div class="mt-label">☀️ Mchana</div><ul class="mi"><li>Mlo wa sherehe (kwa busara!) 🎉</li><li>Pima uzito wako leo!</li></ul></div><div class="mt-block di"><div class="mt-label">🌙 Jioni</div><ul class="mi"><li>Piga picha ya "After" — tuma DR. REVO!</li><li>🎊 HONGERA — SAFARI YA MIEZI 2 IMEKAMILIKA!</li></ul></div></div>
+        </div>
+      </div>
+      <!-- Phase VIP -->
+      <div class="phase" id="ph-vip">
+        <div class="phase-lock" id="phvip-lock" style="background:linear-gradient(145deg,#1a1000,#3a2500);border-color:rgba(212,175,55,.25)">
+          <span style="font-size:3rem;display:block;margin-bottom:.4rem">👑</span>
+          <h3 style="color:var(--gl2)">VIP PROGRAM UMEFUNGWA</h3>
+          <div style="display:inline-block;background:linear-gradient(135deg,var(--gold),var(--gda));color:#fff;font-size:.62rem;font-weight:800;padding:.18rem .65rem;border-radius:50px;margin-bottom:.6rem;text-transform:uppercase">🌿 DAWA + MIEZI 2 + MAELEKEZO</div>
+          <p>VIP CODE inatolewa kwa wanaonunua DAWA ZA JOS pekee. Inafungua Miezi 2 yote + Maelekezo ya Dawa.</p>
+          <button class="btn-gold" onclick="payWA('vip')" style="display:flex;align-items:center;justify-content:center;gap:.4rem;margin-bottom:.45rem">👑 Nunua Dawa — Pata VIP CODE</button>
+          <button class="btn-outline" onclick="SS('s-act')" style="border-color:rgba(255,255,255,.3)!important;color:rgba(255,255,255,.7)">🔑 Nina VIP CODE Yangu</button>
+        </div>
+        <div class="phase-inner" id="phvip-inner">
+          <div class="ph-header" style="background:linear-gradient(135deg,var(--gpld),#fff3cc);border:2px solid var(--gold)">
+            <span class="ph-badge" style="background:linear-gradient(135deg,var(--gold),var(--gda))">👑 VIP — DAWA + LISHE</span>
+            <h3 class="ph-title" style="color:var(--gda)">🌿 JOS Herbal Synergy Program</h3>
+            <p class="ph-goal">🎯 Dawa + Lishe = SYNERGY. Matokeo haraka zaidi — kilo 3–5 wiki ya kwanza!</p>
+          </div>
+          <div class="section-bar" style="margin-top:.7rem"><span class="si">📸</span><span class="sh">Picha za Dawa Zangu</span></div>
+          <div class="med-grid" id="med-grid-vip">
+            <div class="med-card"><div class="med-ph">🌿</div><div class="med-lbl">JOS Slim Formula</div></div>
+            <div class="med-card"><div class="med-ph">🫙</div><div class="med-lbl">JOS Detox Blend</div></div>
+            <div class="med-card"><div class="med-ph">🌙</div><div class="med-lbl">JOS Night Burn</div></div>
+            <div class="med-card"><div class="med-ph">💊</div><div class="med-lbl">JOS Boost Caps</div></div>
+          </div>
+          <div class="card" style="margin-top:.7rem;border:2px solid var(--gold)">
+            <div style="background:linear-gradient(135deg,var(--gold),var(--gda));color:#fff;padding:.7rem 1rem;margin:-1.3rem -1.3rem 1rem;border-radius:14px 14px 0 0"><strong style="font-family:'Oswald',sans-serif;letter-spacing:.08em">💊 RATIBA YA DAWA ZA JOS — VIP</strong></div>
+            <div class="dos-step"><span class="dos-badge" style="background:var(--gold)">05:30 AM</span><div class="dos-info"><strong>PRE-DAWN DETOX</strong><p>Maji ya moto + limao kabla ya chochote.</p></div></div>
+            <div class="dos-step"><span class="dos-badge">06:00 AM</span><div class="dos-info"><strong>JOS Slim Formula</strong><p>Kijiko 1 kikamilifu kwenye maji ya joto. Subiri dakika 30 kabla ya kula.</p></div></div>
+            <div class="dos-step"><span class="dos-badge" style="background:var(--ora)">12:30 PM</span><div class="dos-info"><strong>JOS Detox Blend</strong><p>Baada ya mlo wa mchana (dakika 30), kijiko 1.</p></div></div>
+            <div class="dos-step"><span class="dos-badge" style="background:#7b1fa2">09:00 PM</span><div class="dos-info"><strong>JOS Night Burn</strong><p>Kijiko NUSU (½). USIKALE baada ya hii. Inafanya kazi unalolala.</p></div></div>
+            <div class="dos-warn"><span>⚠️</span><div>VIP wanaona matokeo NDANI YA SIKU 3. Wasiliana na DR. REVO siku ya 4 kama hakuna mabadiliko.</div></div>
+          </div>
+          <div class="card" style="margin-top:.7rem;border:1px solid var(--gold)">
+            <div style="font-family:'Oswald',sans-serif;font-size:.82rem;color:var(--gda);font-weight:700;text-transform:uppercase;letter-spacing:.09em;margin-bottom:.75rem">⚡ SYNERGY FOODS</div>
+            <div class="mt-block" style="border-left-color:var(--g)"><div class="mt-label" style="color:var(--gd)">🟢 KULA ZAIDI (Huimarisha Dawa)</div><ul class="mi"><li>Tangawizi — nguvu ya dawa mara 2</li><li>Vitunguu swaumu — anti-bacterial + synergy</li><li>Manjano (turmeric) — inazuia inflammation</li><li>Limao — vitamin C + detox</li><li>Spinachi — minerals ya dawa</li><li>Maji mengi (glasi 10+)</li></ul></div>
+            <div class="mt-block" style="border-left-color:var(--red);margin-top:.5rem"><div class="mt-label" style="color:var(--red)">🔴 EPUKA KABISA</div><ul class="mi"><li>Sukari yote</li><li>Pombe — inadhuru dawa SANA</li><li>Vinywaji baridi na gesi (soda)</li><li>Mafuta ya kuchomea mengi</li><li>Chakula baada ya 20:00</li></ul></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /t-meals -->
+
+  <!-- ── TAB: DOSAGE ── -->
+  <div id="t-dosage" class="dcontent">
+    <div class="ds" style="margin-top:1.1rem">
+      <div class="section-bar"><span class="si">💊</span><span class="sh">Maelekezo ya Dawa</span></div>
+      <div class="med-grid" id="med-grid-dos" style="margin-bottom:1rem"></div>
+      <div class="card">
+        <div class="dos-step"><span class="dos-badge">06:00 AM</span><div class="dos-info"><strong>Dawa ya Asubuhi — Tumbo Tupu</strong><p>Kijiko 1 cha JOS Slim Formula kwenye maji ya joto. Subiri dakika 30 kabla ya kifungua mdomo.</p></div></div>
+        <div class="dos-step"><span class="dos-badge" style="background:var(--ora)">01:00 PM</span><div class="dos-info"><strong>Dawa ya Mchana — Baada ya Chakula</strong><p>Baada ya mlo wa mchana (dakika 30–45), kijiko 1 cha JOS Detox Blend.</p></div></div>
+        <div class="dos-step"><span class="dos-badge" style="background:#7b1fa2">09:00 PM</span><div class="dos-info"><strong>Dawa ya Usiku — Kabla ya Kulala</strong><p>Kijiko nusu (½) cha JOS Night Burn. USIKALE baada ya hii.</p></div></div>
+        <div class="dos-step"><span class="dos-badge" style="background:var(--gda)">KILA SIKU</span><div class="dos-info"><strong>Maji — Nguvu ya Kwanza</strong><p>Glasi 8+ za maji safi kila siku. Hii ni sehemu ya matibabu.</p></div></div>
+        <div class="dos-warn"><span>⚠️</span><div>Usizidi kipimo. Ukiona dalili zozote, acha na wasiliana na DR. REVO mara moja.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: TESTIMONIALS ── -->
+  <div id="t-testi" class="dcontent">
+    <div class="ds" style="margin-top:1.1rem">
+      <div class="section-bar"><span class="si">⭐</span><span class="sh">Shuhuda za Wateja</span></div>
+      <!-- Submit own testimony -->
+      <div class="card" style="margin-bottom:1rem;border:2px solid var(--g)">
+        <div style="display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem">
+          <span style="font-size:1.2rem">📸</span>
+          <div><div style="font-family:'Oswald',sans-serif;font-size:.85rem;color:var(--gd);font-weight:700;text-transform:uppercase;letter-spacing:.05em">Shiriki Matokeo Yako!</div><div style="font-size:.65rem;color:var(--g4)">Picha/video yako + ujumbe — Admin ataidhinisha</div></div>
+        </div>
+        <input type="file" accept="image/*,video/*" style="display:none;position:absolute" id="ut-file" onchange="handleUTFile(this)">
+        <div id="ut-preview" style="display:none;margin-bottom:.6rem;border-radius:10px;overflow:hidden;max-height:160px"></div>
+        <button type="button" onclick="document.getElementById('ut-file').click()" class="ubtn-light">
+          <span style="font-size:1.8rem">📷</span>
+          <span class="ut">Bonyeza — Chagua Picha au Video</span>
+          <span class="us">Gallery itafunguka moja kwa moja 📱</span>
+        </button>
+        <div style="margin-bottom:.55rem">
+          <div style="font-size:.68rem;font-weight:700;color:var(--g6);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem">Tathmini Yako</div>
+          <div class="star-row" id="star-row">
+            <span class="star-btn" onclick="setRating(1)">⭐</span>
+            <span class="star-btn" onclick="setRating(2)">⭐</span>
+            <span class="star-btn" onclick="setRating(3)">⭐</span>
+            <span class="star-btn" onclick="setRating(4)">⭐</span>
+            <span class="star-btn" onclick="setRating(5)">⭐</span>
+          </div>
+        </div>
+        <textarea id="ut-text" class="uta" placeholder="Andika uzoefu wako... (mfano: Nilipungua kg 5 ndani ya wiki 2!)"></textarea>
+        <button class="btn-green" onclick="submitUT()">✅ TUMA SHUHUDA YANGU</button>
+      </div>
+      <div class="ts-grid" id="ts-grid"></div>
+    </div>
+  </div>
+
+  <!-- ── TAB: PROFILE ── -->
+  <div id="t-profile" class="dcontent">
+    <div class="ds" style="margin-top:1.1rem">
+      <div class="section-bar"><span class="si">👤</span><span class="sh">Wasifu Wangu</span></div>
+      <div class="card" style="text-align:center">
+        <div class="pav">👤</div>
+        <div style="font-family:'Oswald',sans-serif;font-size:1.2rem;color:var(--gd);font-weight:700" id="p-name">—</div>
+        <div style="font-size:.76rem;color:var(--g4);margin-top:.18rem" id="p-phone">—</div>
+        <div style="display:inline-block;margin-top:.6rem;padding:.22rem .75rem;border-radius:50px;font-size:.65rem;font-weight:700;text-transform:uppercase" id="p-type-badge">—</div>
+        <hr style="border:none;border-top:1px solid var(--g2);margin:.9rem 0">
+        <div style="text-align:left">
+          <div class="prow"><span class="pl">Aina ya Uanachama</span><span class="pv" id="p-mem">—</span></div>
+          <div class="prow"><span class="pl">Eneo</span><span class="pv" id="p-loc">—</span></div>
+          <div class="prow"><span class="pl">Tarehe ya Kujiunga</span><span class="pv" id="p-date">—</span></div>
+          <div class="prow"><span class="pl">Hali</span><span class="pv" id="p-status" style="color:var(--g)">ACTIVE ✓</span></div>
+        </div>
+        <button class="btn-wa" style="margin-top:1rem" onclick="contactDR()">📲 Wasiliana na DR. REVO</button>
+        <button class="btn-outline" style="margin-top:.6rem" onclick="doLogout()">↩ Toka / Badilisha Akaunti</button>
+        <!-- Language selector -->
+        <div style="margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--g2)">
+          <div style="font-size:.68rem;font-weight:700;color:var(--g6);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.5rem">🌐 Badilisha Lugha</div>
+          <div style="display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center">
+            <button onclick="setLang('sw',this)" class="lbtn on" style="background:var(--gpale);color:var(--gd);border-color:var(--g)!important">🇹🇿 Swahili</button>
+            <button onclick="setLang('en',this)" class="lbtn" style="background:var(--g1);color:var(--g6);border-color:var(--g2)!important">🇬🇧 English</button>
+            <button onclick="setLang('fr',this)" class="lbtn" style="background:var(--g1);color:var(--g6);border-color:var(--g2)!important">🇫🇷 Français</button>
+            <button onclick="setLang('ar',this)" class="lbtn" style="background:var(--g1);color:var(--g6);border-color:var(--g2)!important">🇸🇦 العربية</button>
+            <button onclick="setLang('pt',this)" class="lbtn" style="background:var(--g1);color:var(--g6);border-color:var(--g2)!important">🇧🇷 Português</button>
+          </div>
+        </div>
+        <a href="#" class="adm-link" onclick="openAL();return false">●</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom nav -->
+  <nav class="bnav">
+    <button class="ni on" id="ni-home" onclick="switchTab('home')"><span class="nicon">🏠</span><span class="nlbl">Nyumbani</span></button>
+    <button class="ni" id="ni-meals" onclick="switchTab('meals')"><span class="nicon">🍽️</span><span class="nlbl">Chakula</span></button>
+    <button class="ni" id="ni-dosage" onclick="switchTab('dosage')"><span class="nicon">💊</span><span class="nlbl">Dawa</span></button>
+    <button class="ni" id="ni-testi" onclick="switchTab('testi')"><span class="nicon">⭐</span><span class="nlbl">Shuhuda</span></button>
+    <button class="ni" id="ni-profile" onclick="switchTab('profile')"><span class="nicon">👤</span><span class="nlbl">Wasifu</span></button>
+  </nav>
+</div><!-- /s-dash -->
+
+
+<script>
+/* ════════════ CONSTANTS ════════════ */
+const MASTER_KEY='REVO-KING-2026', ADMIN_PWD='Revo2026';
+const DR_WA='255652421286', PAY_WA='25567363327';
+const PAY_NUM='67363327', TRIAL_DAYS=7, CODE_EXP=60;
+const LANGS={
+  sw:{badge:'🌿 Dawa za Asili',sub:'Mfumo wa Kibinafsi wa DR. REVO',dri:'Clinical Nutritionist · Tanzania ✓',p1:'Matokeo Siku 3-7',p2:'100% Asili',p3:'Salama',nl:'Jina Lako Kamili',pl:'Namba ya WhatsApp',btn:'📲 HIFADHI NAMBA YA DR. REVO\n& ANZA SAFARI YA KUPUNGUA',sec:'🔒 Taarifa zako zinahifadhiwa kwa usalama.',wb:'Karibu tena,',q:'Habari ya leo? Chagua jinsi unavyotaka:',m1:'NIMENUNUA DAWA ZA JOS',m1s:'Nina dawa za JOS — VIP Challenge + Dozi zangu',d1:'NATAKA MUONGOZO WA LISHE TU',d1s:'Sijapata dawa — Mpango wa chakula & BMI',gAM:'Habari za asubuhi,',gPM:'Habari za mchana,',gEV:'Habari za jioni,'},
+  en:{badge:'🌿 Natural Herbs',sub:'Personal System by DR. REVO',dri:'Clinical Nutritionist · Tanzania ✓',p1:'Results in 3-7 Days',p2:'100% Natural',p3:'Safe',nl:'Your Full Name',pl:'WhatsApp Number',btn:'📲 SAVE DR. REVO\'S NUMBER\n& START YOUR JOURNEY',sec:'🔒 Your info is stored securely.',wb:'Welcome back,',q:'What would you like to do today?',m1:'I HAVE PURCHASED JOS MEDICINES',m1s:'JOS Medicines — VIP Challenge + Dosage tracker',d1:'I WANT NUTRITION GUIDANCE ONLY',d1s:'No medicines — Meal plan & BMI Calculator',gAM:'Good morning,',gPM:'Good afternoon,',gEV:'Good evening,'},
+  fr:{badge:'🌿 Plantes Naturelles',sub:'Système Personnel de DR. REVO',dri:'Nutritionniste Clinique · Tanzanie ✓',p1:'Résultats en 3-7 Jours',p2:'100% Naturel',p3:'Sûr',nl:'Votre Nom Complet',pl:'Numéro WhatsApp',btn:'📲 ENREGISTRER LE NUMÉRO\n& COMMENCER LE VOYAGE',sec:'🔒 Vos informations sont sécurisées.',wb:'Bienvenue,',q:'Que voulez-vous faire aujourd\'hui?',m1:'J\'AI ACHETÉ LES MÉDICAMENTS JOS',m1s:'Médicaments JOS — VIP Challenge + Dosage',d1:'NUTRITION SEULEMENT',d1s:'Pas de médicaments — Plan alimentaire & IMC',gAM:'Bonjour,',gPM:'Bonne après-midi,',gEV:'Bonsoir,'},
+  ar:{badge:'🌿 أعشاب طبيعية',sub:'نظام شخصي من DR. REVO',dri:'خبير تغذية · تنزانيا ✓',p1:'نتائج في 3-7 أيام',p2:'طبيعي 100%',p3:'آمن',nl:'اسمك الكامل',pl:'رقم واتساب',btn:'📲 احفظ رقم DR. REVO\nوابدأ رحلة إنقاص الوزن',sec:'🔒 معلوماتك محفوظة.',wb:'مرحباً بعودتك،',q:'ماذا تريد اليوم؟',m1:'اشتريت أدوية JOS',m1s:'أدوية JOS — VIP Challenge + الجرعات',d1:'أريد توجيه التغذية فقط',d1s:'بدون أدوية — خطة وجبات وحاسبة BMI',gAM:'صباح الخير،',gPM:'مساء الخير،',gEV:'مساء النور،'},
+  pt:{badge:'🌿 Ervas Naturais',sub:'Sistema Pessoal de DR. REVO',dri:'Nutricionista Clínico · Tanzânia ✓',p1:'Resultados em 3-7 Dias',p2:'100% Natural',p3:'Seguro',nl:'Seu Nome Completo',pl:'Número WhatsApp',btn:'📲 SALVAR NÚMERO DO DR. REVO\n& COMEÇAR A JORNADA',sec:'🔒 Seus dados são seguros.',wb:'Bem-vindo de volta,',q:'O que você gostaria de fazer?',m1:'COMPREI OS REMÉDIOS JOS',m1s:'Remédios JOS — VIP Challenge + Dosagem',d1:'QUERO ORIENTAÇÃO NUTRICIONAL',d1s:'Sem remédios — Plano de refeições & IMC',gAM:'Bom dia,',gPM:'Boa tarde,',gEV:'Boa noite,'}
+};
+let lang='sw';
+
+/* ════════════ STORAGE ════════════ */
+const LS={
+  g:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
+  s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+  d:k=>{try{localStorage.removeItem(k)}catch(e){}}
+};
+
+/* ════════════ SCREEN ════════════ */
+function SS(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const e=document.getElementById(id);
+  if(e){e.classList.add('active');window.scrollTo(0,0);}
+  // Show nav ONLY on dashboard
+  const nav=document.querySelector('.bnav');
+  if(nav)nav.classList.toggle('visible',id==='s-dash');
+}
+
+/* ════════════ TOAST ════════════ */
+function toast(msg,t='s',dur=3500){
+  const c=document.getElementById('tc');const el=document.createElement('div');el.className=`toast ${t}`;
+  const ic={s:'✅',e:'❌',w:'⚠️',i:'ℹ️'};el.textContent=`${ic[t]||''} ${msg}`;c.appendChild(el);
+  setTimeout(()=>{el.style.animation='';el.style.opacity='0';el.style.transform='translateY(-14px)';el.style.transition='all .4s';setTimeout(()=>el.remove(),400);},dur);
+}
+
+/* ════════════ CONGRATS ════════════ */
+function showCM(emoji,title,msg){
+  document.getElementById('c-emoji').textContent=emoji;
+  document.getElementById('c-title').innerHTML=title;
+  document.getElementById('c-msg').textContent=msg;
+  document.getElementById('cm').style.display='flex';
+}
+function closeCM(){document.getElementById('cm').style.display='none';}
+
+/* ════════════ LIGHTBOX ════════════ */
+function openLB(src){document.getElementById('lb-img').src=src;document.getElementById('lb').classList.add('open');}
+function closeLB(){document.getElementById('lb').classList.remove('open');}
+
+/* ════════════ LANGUAGE ════════════ */
+function setLang(code,btn){
+  lang=code;LS.s('jos_lang',code);
+  const L=LANGS[code]||LANGS.sw;
+  const ids={
+    'r-badge':L.badge,'r-sub':L.sub,'r-dri':L.dri,
+    'r-p1':L.p1,'r-p2':L.p2,'r-p3':L.p3,
+    'r-nl':L.nl,'r-pl':L.pl,'r-sec':L.sec,
+    'c-wb':L.wb,'c-q':L.q,'c-m1':L.m1,'c-m2':L.m1s,'c-d1':L.d1,'c-d2':L.d1s,
+  };
+  Object.entries(ids).forEach(([id,val])=>{const e=document.getElementById(id);if(e)e.textContent=val;});
+  const rb=document.getElementById('r-btn');if(rb)rb.innerHTML=L.btn.replace('\n','<br>');
+  document.documentElement.dir=code==='ar'?'rtl':'ltr';
+  document.querySelectorAll('.lbtn').forEach(b=>b.classList.remove('on'));
+  if(btn)btn.classList.add('on');
+  updateGreeting();
+}
+function updateGreeting(){
+  const L=LANGS[lang]||LANGS.sw;
+  const h=new Date().getHours();
+  const g=h<12?L.gAM:h<17?L.gPM:L.gEV;
+  const el=document.getElementById('d-gtime');if(el)el.textContent=g;
+}
+
+/* ════════════ REGISTER ════════════ */
+function doRegister(){
+  const name=document.getElementById('r-name').value.trim();
+  const phone=document.getElementById('r-phone').value.trim();
+  const loc=document.getElementById('r-loc').value.trim();
+  if(!name){toast('Tafadhali ingiza jina lako kamili','e');return;}
+  if(phone.length<9){toast('Tafadhali ingiza namba sahihi ya WhatsApp','e');return;}
+  const user={name,phone,location:loc,registeredAt:new Date().toISOString(),accessType:null,trialStartDate:null,activated:false};
+  LS.s('jos_user',user);
+  saveClient(name,phone,loc);
+  // Tuma WhatsApp kwa DR. REVO
+  const msg=encodeURIComponent(`Dr. Revo nimehifadhi namba yako, naomba muongozo wa kupunguza uzito na kitambi.\n\nJina: ${name}\nNamba: ${phone}\nEneo: ${loc||'—'}`);
+  window.open(`https://wa.me/${DR_WA}?text=${msg}`,'_blank');
+  // Onyesha Hongera kisha nenda Choice
+  showCM('🎉',`Hongera <span>${name.split(' ')[0]}!</span>`,'Umesajiliwa kikamilifu kwenye JOS PUNGUZA PRO! Karibu sana. Sasa chagua mpango unaokufaa.');
+  setTimeout(()=>{closeCM();setupChoice();SS('s-choice');},3000);
+}
+
+/* ════════════ CHOICE ════════════ */
+function setupChoice(){
+  const u=LS.g('jos_user');if(!u)return;
+  document.getElementById('c-wname').innerHTML=`${u.name.split(' ')[0]} <span>✦</span>`;
+}
+function gotoMedicine(){
+  const u=LS.g('jos_user');if(!u)return;
+  if(u.activated&&u.vip){u.accessType='medicine';LS.s('jos_user',u);loadDash();SS('s-dash');return;}
+  // Mwenye dawa — nenda activation (code inathibitisha, inapewa access zote)
+  u.accessType='medicine';LS.s('jos_user',u);
+  updateClientType(u.phone,'Dawa za JOS');
+  SS('s-act');
+}
+function gotoDiet(){
+  const u=LS.g('jos_user');if(!u)return;
+  if(u.activated){u.accessType='diet';LS.s('jos_user',u);loadDash();SS('s-dash');return;}
+  u.accessType='diet';LS.s('jos_user',u);
+  updateClientType(u.phone,'Lishe');
+  if(u.trialStartDate){
+    const passed=Math.floor((Date.now()-new Date(u.trialStartDate))/86400000);
+    if(passed>=TRIAL_DAYS){SS('s-lock');return;}
+    loadDash();SS('s-dash');return;
+  }
+  // Mwenye lishe — nenda diet page (na sharing)
+  startTrialCountdown();
+  SS('s-diet');
+}
+
+/* ════════════ DIET SCREEN ════════════ */
+function startTrial(){
+  const u=LS.g('jos_user')||{};
+  if(!u.trialStartDate)u.trialStartDate=new Date().toISOString();
+  u.accessType='diet';LS.s('jos_user',u);
+  showCM('🌿','Hongera! <span>Karibu!</span>','Siku 7 za bure zimeanza leo! Fuata mpango wa chakula, BMI Calculator na Water Tracker. DR. REVO anakupenda!');
+  setTimeout(()=>{closeCM();loadDash();SS('s-dash');},3500);
+}
+function startTrialCountdown(){
+  const u=LS.g('jos_user')||{};
+  const el=document.getElementById('trial-timer');if(!el)return;
+  if(!u.trialStartDate){el.textContent='7 Siku 00:00:00';return;}
+  const end=new Date(u.trialStartDate).getTime()+(TRIAL_DAYS*86400000);
+  function tick(){
+    const r=Math.max(0,end-Date.now());
+    if(r<=0){el.textContent='IMEISHA';return;}
+    const d=Math.floor(r/86400000);
+    el.textContent=`${d} Siku ${pad(Math.floor((r%86400000)/3600000))}:${pad(Math.floor((r%3600000)/60000))}:${pad(Math.floor((r%60000)/1000))}`;
+  }
+  tick();setInterval(tick,1000);
+}
+
+/* ════════════ ACTIVATION CODE ════════════ */
+function verifyCode(){
+  const raw=document.getElementById('act-code').value.trim().toUpperCase();
+  const err=document.getElementById('act-err');err.style.display='none';
+  if(!raw){toast('Ingiza code yako','e');return;}
+  if(raw===MASTER_KEY){activateUser(raw,true,'vip');return;}
+  const codes=LS.g('jos_admin_codes')||{};const devId=getDevId();
+  if(!codes[raw]){err.textContent='❌ Code si sahihi. Wasiliana na DR. REVO.';err.style.display='block';toast('Code si sahihi!','e',4000);return;}
+  const cd=codes[raw];
+  if(cd.usedOnDevice===devId){activateUser(raw,false,cd.type||'std');return;}
+  if(cd.expired||(cd.expiresAt&&Date.now()>cd.expiresAt&&!cd.used)){
+    err.textContent='⏰ Code imekwisha muda (sekunde 60). Omba DR. REVO code mpya.';err.style.display='block';
+    cd.expired=true;codes[raw]=cd;LS.s('jos_admin_codes',codes);
+    toast('Code imeisha muda!','e',4000);return;
+  }
+  if(cd.used&&cd.usedOnDevice!==devId){
+    err.textContent='❌ Code imeshatumika kwenye simu nyingine. Wasiliana na DR. REVO.';err.style.display='block';
+    toast('Code imeshatumika kwenye simu nyingine!','e',4000);return;
+  }
+  cd.used=true;cd.usedOnDevice=devId;cd.usedAt=new Date().toISOString();
+  codes[raw]=cd;LS.s('jos_admin_codes',codes);
+  activateUser(raw,false,cd.type||'std');
+}
+function activateUser(code,isMaster,codeType){
+  const u=LS.g('jos_user');if(!u)return;
+  u.activated=true;u.activationCode=code;u.codeType=codeType;u.activatedAt=new Date().toISOString();
+  // DAWA user anapata ACCESS ZOTE bila kujali code type
+  // Standard code = Mwezi 1+2 + VIP (kwa sababu amenunua dawa)
+  // VIP code = Mwezi 1+2 + VIP
+  // Master key = yote
+  u.month1Unlocked=true;
+  u.month2Unlocked=true;  // Dawa user apata miezi yote
+  u.vip=true;             // Dawa user apata VIP
+  LS.s('jos_user',u);
+  let emoji,title,msg;
+  if(isMaster){emoji='👑';title='Master Key <span>Imethibitishwa!</span>';msg='Ufikiaji kamili wa VIP umetolewa! DR. REVO anakushukuru.';}
+  else if(codeType==='vip'||u.accessType==='medicine'){emoji='🎉';title='Hongera! <span>Dawa za JOS!</span>';msg='Activation Code imekubaliwa! Umepata ufikiaji KAMILI — VIP Challenge, Miezi 2 yote, Maelekezo ya Dawa. Karibu sana!';}
+  else{emoji='🎉';title='Code <span>Imekubaliwa!</span>';msg='Hongera! Umefungua App yako kikamilifu. Fuata mpango wa DR. REVO kwa usahihi!';}
+  showCM(emoji,title,msg);
+  setTimeout(()=>{closeCM();loadDash();SS('s-dash');},4000);
+}
+function getDevId(){let id=LS.g('jos_dev');if(!id){id='DEV-'+Math.random().toString(36).substr(2,9).toUpperCase();LS.s('jos_dev',id);}return id;}
+
+/* ════════════ WHATSAPP HELPERS ════════════ */
+function sendPayWA(){
+  const u=LS.g('jos_user')||{};
+  const msg=encodeURIComponent(`DR. REVO, nimeshalipa TSH 15,000/= kupitia VODACOM Lipa Namba ${PAY_NUM} (JOS NATURAL HERBS).\n\nJina: ${u.name||'—'}\nNamba: ${u.phone||'—'}\nEneo: ${u.location||'—'}\n\nTafadhali nipe Activation Code yangu.`);
+  window.open(`https://wa.me/${PAY_WA}?text=${msg}`,'_blank');
+}
+function payWA(type){
+  const u=LS.g('jos_user')||{};
+  const labels={m1:'MWEZI WA 1 — FAT INCINERATOR',m2:'MWEZI WA 2 — BODY SCULPTING',vip:'VIP CODE (Dawa + Miezi 2)',lock:'ACTIVATION CODE (Trial Imeisha)'};
+  const msg=encodeURIComponent(`DR. REVO, nimeshalipa TSH 15,000/= kupitia VODACOM Lipa Namba ${PAY_NUM} (JOS NATURAL HERBS) kwa: ${labels[type]||type}.\n\nJina: ${u.name||'—'}\nNamba: ${u.phone||'—'}\nEneo: ${u.location||'—'}\n\nTafadhali nipe Code yangu.`);
+  window.open(`https://wa.me/${PAY_WA}?text=${msg}`,'_blank');
+}
+function contactDR(){
+  const u=LS.g('jos_user')||{};
+  const msg=encodeURIComponent(`Habari DR. REVO. Mimi ni ${u.name||'mteja wako'}. Ninahitaji msaada kuhusu mpango wangu.`);
+  window.open(`https://wa.me/${DR_WA}?text=${msg}`,'_blank');
+}
+
+/* ════════════ DASHBOARD LOAD ════════════ */
+function loadDash(){
+  const u=LS.g('jos_user');if(!u)return;
+  const fn=u.name.split(' ')[0];
+  document.getElementById('d-gname').innerHTML=`${fn} <span>✦</span>`;
+  updateGreeting();
+  document.getElementById('d-gtag').textContent='Mfumo wako wa DR. REVO uko tayari';
+  // Trial banner
+  if(u.accessType==='diet'&&!u.activated&&u.trialStartDate){
+    const passed=Math.floor((Date.now()-new Date(u.trialStartDate))/86400000);
+    const left=Math.max(0,TRIAL_DAYS-passed);
+    document.getElementById('d-trial-bar').classList.remove('hidden');
+    document.getElementById('d-trial-days').textContent=left;
+  }
+  // Profile
+  document.getElementById('p-name').textContent=u.name;
+  document.getElementById('p-phone').textContent=u.phone;
+  document.getElementById('p-loc').textContent=u.location||'—';
+  document.getElementById('p-date').textContent=fmtDate(u.registeredAt);
+  const typeMap={medicine:{l:'Dawa za JOS',bg:'var(--gpale)',c:'var(--gd)',m:'Mwanachama — Dawa'},diet:{l:'Lishe',bg:'var(--gpld)',c:'var(--gda)',m:'Lishe / Trial'}};
+  const ti=typeMap[u.accessType]||{l:'Mgeni',bg:'var(--g1)',c:'var(--g6)',m:'Kawaida'};
+  const pb=document.getElementById('p-type-badge');pb.textContent=ti.l;pb.style.background=ti.bg;pb.style.color=ti.c;
+  document.getElementById('p-mem').textContent=ti.m;
+  // Phase locks
+  applyPhaseLock('ph1-lock','ph1-inner',u.month1Unlocked);
+  applyPhaseLock('ph2-lock','ph2-inner',u.month2Unlocked);
+  applyPhaseLock('phvip-lock','phvip-inner',u.vip);
+  // Hide unlocked challenge cards
+  if(u.month1Unlocked){const c=document.getElementById('ch-m1');if(c)c.style.display='none';}
+  if(u.month2Unlocked){const c=document.getElementById('ch-m2');if(c)c.style.display='none';}
+  if(u.vip){const c=document.getElementById('ch-vip');if(c)c.style.display='none';}
+  // Dosage nav
+  const dn=document.getElementById('ni-dosage');
+  if(dn)dn.style.opacity=(u.accessType==='medicine'||u.vip)?'1':'0.5';
+  // Water
+  initWater();
+  // Broadcast media
+  renderBroadcastHome();
+  renderMedPhotos();
+  renderTestiMain();
+  renderTsStrip();
+  updateShareUI();
+  checkNewMsg();
+  updateDietShareUI();
+}
+function applyPhaseLock(lockId,innerId,unlocked){
+  const lk=document.getElementById(lockId);const inn=document.getElementById(innerId);
+  if(lk)lk.style.display=unlocked?'none':'block';
+  if(inn)inn.style.display=unlocked?'block':'none';
+}
+
+/* ════════════ TAB SWITCHING ════════════ */
+function switchTab(tab){
+  document.querySelectorAll('.dcontent').forEach(d=>d.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  const tc=document.getElementById(`t-${tab}`);if(tc)tc.classList.add('on');
+  const ni=document.getElementById(`ni-${tab}`);if(ni)ni.classList.add('on');
+  if(tab==='dosage'){const u=LS.g('jos_user');if(u&&u.accessType!=='medicine'&&!u.vip)toast('💊 Inapatikana tu kwa wenye Dawa za JOS au VIP CODE.','w',5000);}
+  if(tab==='home'){document.getElementById('nd').classList.remove('on');LS.s('jos_notif_read',Date.now());}
+}
+
+/* ════════════ PHASE/WEEK/DAY SWITCHING ════════════ */
+function switchPhase(p,btn){
+  const u=LS.g('jos_user');
+  document.querySelectorAll('.phase').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.ptab').forEach(x=>x.classList.remove('on'));
+  btn.classList.add('on');
+  const pe=document.getElementById(`ph-${p}`);if(pe)pe.classList.add('on');
+  if(p===1)applyPhaseLock('ph1-lock','ph1-inner',u&&u.month1Unlocked);
+  if(p===2)applyPhaseLock('ph2-lock','ph2-inner',u&&u.month2Unlocked);
+  if(p==='vip')applyPhaseLock('phvip-lock','phvip-inner',u&&u.vip);
+}
+function switchWeek(wkId,btn,grp){
+  document.querySelectorAll(`#${grp} .wk`).forEach(w=>w.classList.remove('on'));
+  document.querySelectorAll(`#${grp} .wtab`).forEach(t=>t.classList.remove('on'));
+  const wk=document.getElementById(wkId);if(wk)wk.classList.add('on');btn.classList.add('on');
+}
+function switchDay(dayId,btn,tabsId){
+  const card=document.getElementById(tabsId).closest('.card');
+  card.querySelectorAll('.pday').forEach(d=>d.classList.remove('on'));
+  document.querySelectorAll(`#${tabsId} .ptab`).forEach(t=>t.classList.remove('on'));
+  const day=document.getElementById(dayId);if(day)day.classList.add('on');btn.classList.add('on');
+}
+
+/* ════════════ WATER TRACKER ════════════ */
+function initWater(){
+  const today=new Date().toDateString();
+  if(LS.g('jos_wdate')!==today){LS.s('jos_wcount',0);LS.s('jos_wdate',today);}
+  renderWater();
+}
+function renderWater(){
+  const n=parseInt(LS.g('jos_wcount')||0);
+  const grid=document.getElementById('w-grid');if(!grid)return;
+  grid.innerHTML='';
+  for(let i=0;i<8;i++){const g=document.createElement('div');g.className=`wg${i<n?' f':''}`;g.textContent=i<n?'💧':'🔘';g.onclick=()=>{LS.s('jos_wcount',i+1);renderWater();};grid.appendChild(g);}
+  const wc=document.getElementById('w-count');if(wc)wc.textContent=n;
+  const wb=document.getElementById('w-bar');if(wb)wb.style.width=(n/8*100)+'%';
+}
+function addWater(){
+  const n=parseInt(LS.g('jos_wcount')||0);
+  if(n>=8){toast('🎉 Hongera! Umekamilisha glasi 8!','s',4000);playWaterSound();return;}
+  LS.s('jos_wcount',n+1);renderWater();
+  if(n+1===4)toast('💧 Nusu ya Lengo! Endelea!','i');
+  if(n+1===8){toast('🏆 LENGO LIMEFIKIWA! Glasi 8/8!','s',5000);}
+  playWaterSound();
+}
+function resetWater(){LS.s('jos_wcount',0);renderWater();toast('Water tracker imeanza upya','i');}
+function playWaterSound(){try{const c=new(window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator();const g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.setValueAtTime(880,c.currentTime);o.frequency.exponentialRampToValueAtTime(1200,c.currentTime+0.1);g.gain.setValueAtTime(0.12,c.currentTime);g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+0.35);o.start();o.stop(c.currentTime+0.35);}catch(e){}}
+
+/* ════════════ BMI ════════════ */
+function calcBMI(){
+  const w=parseFloat(document.getElementById('bmi-w').value);
+  const h=parseFloat(document.getElementById('bmi-h').value);
+  if(!w||!h||w<=0||h<=0){toast('Ingiza uzito na urefu sahihi','e');return;}
+  const bmi=w/((h/100)**2);const bf=bmi.toFixed(1);
+  let cat,adv,bg,border;
+  if(bmi<18.5){cat='UZITO MDOGO (Underweight)';bg='linear-gradient(135deg,#1565c0,#1976d2)';border='#42a5f5';adv='DR. REVO: Uzito wako ni mdogo. Unahitaji kuongeza ulaji wa protini na kalori nzuri. Wasiliana nami kwa mpango maalum.';}
+  else if(bmi<25){cat='✅ UZITO SAHIHI (Normal)';bg='linear-gradient(135deg,#1a7a42,#27ae60)';border='#2ecc71';adv='DR. REVO: Hongera! Uzito wako uko sawa kabisa. Endelea na lishe sahihi na mazoezi.';}
+  else if(bmi<30){cat='⚠️ UZITO MKUBWA (Overweight)';bg='linear-gradient(135deg,#e65100,#e67e22)';border='#ff9800';adv='DR. REVO: Uko hatua ya mapema. Fuata mpango wa JOS sasa — dawa zinaweza kukusaidia kupungua haraka siku 3–7.';}
+  else if(bmi<35){cat='🔴 UNENE (Obese Class I)';bg='linear-gradient(135deg,#b71c1c,#e74c3c)';border='#ef5350';adv='DR. REVO: Unahitaji umakini zaidi. Dawa za JOS zitakusaidia. Wasiliana nami MARA MOJA kwa mpango maalum.';}
+  else{cat='🚨 UNENE MKUBWA (Obese II+)';bg='linear-gradient(135deg,#4a0000,#8e0000)';border='#c62828';adv='DR. REVO: Hali yako inahitaji matibabu maalum ya haraka. Wasiliana nami sasa hivi.';}
+  const res=document.getElementById('bmi-res');
+  document.getElementById('bmi-num').textContent=bf;
+  document.getElementById('bmi-cat').textContent=cat;
+  document.getElementById('bmi-adv').textContent=adv;
+  res.style.display='block';res.style.background=bg;res.style.borderLeftColor=border;
+  res.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+/* ════════════ SHARE CHALLENGE ════════════ */
+/* ════════ SHARE SYSTEM (Lishe users) ════════ */
+// Mtu anaweza share hadi 50 mara kwa siku
+// Kila share lazima iwe na timestamp tofauti (anti-duplicate)
+// Jumla ya shares zote zinahesabiwa (cross-day)
+
+function dietShare(){
+  const u=LS.g('jos_user')||{};
+  const appUrl=LS.g('jos_app_link')||'Omba DR. REVO link ya App';
+  const userPhone=u.phone||getDevId(); // Tumia namba kama unique key
+
+  // Angalia shares za leo — indexed by phone
+  const today=new Date().toDateString();
+  const allShares=LS.g('jos_share_data_v2')||{};
+  if(!allShares[userPhone])allShares[userPhone]={total:0,todayDate:null,todayCount:0,usedMsgs:[]};
+  const sd=allShares[userPhone];
+
+  // Reset counter ya leo kama siku mpya
+  if(sd.todayDate!==today){sd.todayDate=today;sd.todayCount=0;sd.usedMsgs=[];}
+
+  // Kikomo: hadi 50 kwa siku kwa kila namba
+  if(sd.todayCount>=50){
+    toast('⛔ Namba yako imefika kikomo cha shares 50 kwa leo. Rudi kesho!','w',5000);
+    return;
+  }
+
+  // Angalia kama namba hii imeshajisajili kwa admin kama imetumia share
+  // Kila namba ina counter yake — haiwezi kujihesabu mara mbili kwa namba moja
+  const shareKey=`jos_share_${userPhone.replace(/\D/g,'')}`;
+  const existingTotal=parseInt(localStorage.getItem(shareKey)||'0');
+
+  // Messages tofauti ili kila share iwe unique
+  const msgs=[
+    `🌿 *JOS PUNGUZA PRO — DR. REVO*\n\nNinatumia App hii kupunguza uzito na INAFANYA KAZI!\n✅ Matokeo siku 3–7 tu\n🌿 Dawa za asili 100%\n\n👇 Jiunge:\n${appUrl}\n\nWasiliana: +255652421286`,
+    `💊 *Punguza Uzito na JOS PUNGUZA PRO*\n\nDR. REVO amenisaidia kupunguza uzito kwa njia ya asili!\n✅ BMI Calculator\n💧 Water Tracker\n🍽️ Mpango wa Chakula\n\n👇 Pakua App:\n${appUrl}\n\n📲 +255652421286`,
+    `🔥 *JOS PUNGUZA PRO — Imebadilisha Maisha Yangu!*\n\nNilishangaa jinsi inavyofanya kazi haraka. Jaribu bure siku 7!\n\n👇 Link:\n${appUrl}\n\nDR. REVO: +255652421286 #JosPunguzaPro`,
+    `🌟 *App ya Afya — JOS PUNGUZA PRO*\n\nKwa wanaotaka kupunguza uzito kwa njia ya asili na salama:\n🌿 Dawa za JOS\n💊 VIP Challenge ya Miezi 2\n📊 BMI na Lishe\n\n👇${appUrl}\n\n+255652421286`,
+    `💪 *Jiunge na JOS PUNGUZA PRO Challenge!*\n\nNimejiunga na DR. REVO kwa mpango wa kupunguza uzito.\nMatokeo yangu ni ya kushangaza!\n\n👇 Jiunge wewe pia:\n${appUrl}\n\n📲 Wasiliana: +255652421286`,
+  ];
+  const msgIdx=sd.todayCount%msgs.length;
+  const shareMsg=encodeURIComponent(msgs[msgIdx]);
+  window.open(`https://wa.me/?text=${shareMsg}`,'_blank');
+
+  // Update counters
+  sd.todayCount++;
+  sd.total=(sd.total||0)+1;
+  allShares[userPhone]=sd;
+  LS.s('jos_share_data_v2',allShares);
+
+  // Per-phone counter (tamper-proof additional check)
+  const newTotal=existingTotal+1;
+  localStorage.setItem(shareKey,String(newTotal));
+
+  // Save to admin log
+  const log=LS.g('jos_share_log')||[];
+  log.push({name:u.name||'—',phone:userPhone,shareNum:sd.total,todayNum:sd.todayCount,time:new Date().toISOString()});
+  LS.s('jos_share_log',log);
+
+  const total=sd.total;const todayLeft=50-sd.todayCount;
+
+  // Milestone checks
+  if(total>=100&&!LS.g('jos_m2_share_unlocked')){
+    LS.s('jos_m2_share_unlocked',true);
+    const uu=LS.g('jos_user')||{};uu.month2Unlocked=true;uu.activated=true;uu.accessType='diet';LS.s('jos_user',uu);
+    showCM('🏆','Mwezi 2 <span>Umefunguliwa BURE!</span>','Hongera! Umeshare mara 100! Body Sculpting Challenge ya Mwezi 2 imefunguliwa kabisa BILA MALIPO. DR. REVO anakushukuru!');
+    setTimeout(()=>{closeCM();loadDash();SS('s-dash');},4000);
+    return;
+  } else if(total>=50&&!LS.g('jos_m1_share_unlocked')){
+    LS.s('jos_m1_share_unlocked',true);
+    const uu=LS.g('jos_user')||{};uu.month1Unlocked=true;LS.s('jos_user',uu);
+    showCM('🎁','Mwezi 1 <span>Umefunguliwa BURE!</span>','Umeshare mara 50! Fat Incinerator Challenge imefunguliwa BILA MALIPO. Endelea kushare hadi 100 kwa Mwezi 2 bure pia!');
+    setTimeout(()=>{closeCM();updateDietShareUI();},4000);
+  } else {
+    const n50=Math.max(0,50-total);const n100=Math.max(0,100-total);
+    if(total<50)toast(`✅ Share ${total}/50 kwa Mwezi 1 Bure! Bado ${n50} zinahitajika. Leo zimebaki: ${todayLeft}`,'s',5000);
+    else toast(`✅ Share ${total}/100 kwa Mwezi 2 Bure! Bado ${n100}. Leo zimebaki: ${todayLeft}`,'s',5000);
+  }
+  updateDietShareUI();
+}
+
+function updateDietShareUI(){
+  const u2=LS.g('jos_user')||{};const uPhone=u2.phone||getDevId();
+  const allSd=LS.g('jos_share_data_v2')||{};
+  const sd=(allSd[uPhone])||{total:0,todayCount:0,todayDate:null};
+  const today=new Date().toDateString();
+  const todayCnt=sd.todayDate===today?sd.todayCount||0:0;
+  const total=sd.total||0;
+  const pct=Math.min(100,(total/100)*100);
+
+  // Diet payment screen UI
+  const dtToday=document.getElementById('diet-share-today');if(dtToday)dtToday.textContent=todayCnt;
+  const dtTotal=document.getElementById('diet-share-total');if(dtTotal)dtTotal.textContent=total;
+  const dtBar=document.getElementById('diet-share-bar');if(dtBar)dtBar.style.width=pct+'%';
+  const dtNote=document.getElementById('diet-share-note');
+  if(dtNote){
+    const left=50-todayCnt;
+    if(todayCnt>=50)dtNote.textContent='Umefika kikomo cha leo (50). Rudi kesho!';
+    else dtNote.textContent=`Unaweza kushare hadi ${left} zaidi leo (${50-todayCnt} zimebaki)`;
+  }
+  const dtTxt=document.getElementById('diet-share-txt');
+  if(dtTxt){
+    if(total>=100)dtTxt.textContent='🏆 Umekamilisha! Mwezi 2 Bure!';
+    else if(total>=50)dtTxt.textContent=`🎁 Mwezi 1 umefunguliwa! Endelea hadi 100 kwa Mwezi 2`;
+    else dtTxt.textContent=`${total}/50 → Mwezi 1 Bure  |  ${total}/100 → Mwezi 2 Bure`;
+  }
+
+  // Dashboard share UI
+  const pb=document.getElementById('share-pbar');if(pb)pb.style.width=pct+'%';
+  const cd=document.getElementById('share-count-disp');if(cd)cd.textContent=total;
+  const st=document.getElementById('share-txt');
+  if(st){if(total>=100)st.textContent='🏆 Umekamilisha! Mwezi 2 Bure!';else if(total>=50)st.textContent=`🎁 Mwezi 1 umefunguliwa! Endelea hadi 100`;else st.textContent=`${total}/50 → Mwezi 1 Bure  |  ${total}/100 → Mwezi 2 Bure`;}
+}
+
+// Legacy doShare (dashboard share button) — inaita dietShare
+function doShare(){dietShare();}
+function updateShareUI(){updateDietShareUI();}
+
+/* ════════════ TESTIMONIALS ════════════ */
+let _rat=5,_utMedia=null;
+function setRating(n){
+  _rat=n;
+  document.querySelectorAll('.star-btn').forEach((s,i)=>{s.classList.toggle('on',i<n);});
+}
+function handleUTFile(input){
+  const f=input.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    _utMedia={src:e.target.result,isVideo:f.type.startsWith('video/')};
+    const prev=document.getElementById('ut-preview');const btn=document.getElementById('ut-file').previousElementSibling;
+    if(prev){prev.style.display='block';prev.innerHTML=_utMedia.isVideo?`<video src="${e.target.result}" style="width:100%;max-height:150px;object-fit:cover;border-radius:8px" controls></video>`:`<img src="${e.target.result}" style="width:100%;max-height:150px;object-fit:cover;border-radius:8px" onclick="openLB('${e.target.result}')">`;}
+    toast('✅ Picha imechaguliwa!','s');
+  };r.readAsDataURL(f);
+}
+function submitUT(){
+  const text=document.getElementById('ut-text').value.trim();
+  if(!text){toast('Andika uzoefu wako kwanza!','e');return;}
+  const u=LS.g('jos_user')||{};
+  const pending=LS.g('jos_pending')||[];
+  pending.push({id:Date.now(),name:u.name||'Mteja wa JOS',phone:u.phone||'',rating:_rat,text,media:_utMedia||null,createdAt:new Date().toISOString(),approved:false});
+  LS.s('jos_pending',pending);
+  _utMedia=null;_rat=5;
+  document.getElementById('ut-text').value='';
+  document.getElementById('ut-preview').style.display='none';
+  document.getElementById('ut-file').value='';
+  setRating(0);
+  toast('🎉 Asante! Shuhuda yako inasubiri idhini ya Admin.','s',5000);
+}
+function renderTestiMain(){
+  const grid=document.getElementById('ts-grid');if(!grid)return;
+  const testis=LS.g('jos_testis')||[];
+  if(!testis.length){grid.innerHTML='<div class="card" style="text-align:center"><p style="font-size:.78rem;color:var(--g4)">Shuhuda za wateja zitaonekana hapa.</p></div>';return;}
+  grid.innerHTML=testis.map(t=>`
+    <div class="ts-card">
+      <div class="ts-head">
+        <div class="ts-av">${t.media&&!t.media.isVideo?`<img src="${t.media.src}" alt="" onclick="openLB('${t.media.src}')">`:'👤'}</div>
+        <div><div class="ts-name">${esc(t.name)}</div><div class="ts-meta">${fmtDate(t.createdAt)}</div></div>
+      </div>
+      <div class="ts-stars">${'⭐'.repeat(t.rating||5)}</div>
+      <p class="ts-text">"${esc(t.text)}"</p>
+      ${t.result?`<span class="ts-badge">✅ ${esc(t.result)}</span>`:''}
+      ${t.media&&t.media.isVideo?`<div class="ts-vid" onclick="openLB('${t.media.src}')"><video src="${t.media.src}" muted style="width:100%;height:100%;object-fit:cover"></video><div class="play-ov">▶</div></div>`:''}
+    </div>`).join('');
+}
+function renderTsStrip(){
+  const row=document.getElementById('ts-strip-row');if(!row)return;
+  const testis=LS.g('jos_testis')||[];
+  const defaults=[{name:'Amina J.',rating:5,text:'JOS imefanya kazi haraka sana!',media:null},{name:'Said M.',rating:5,text:'DR. REVO ni mtaalamu wa kweli.',media:null},{name:'Grace T.',rating:5,text:'Nilipoteza kg 8 mwezi 1!',media:null}];
+  const all=[...defaults,...testis].slice(0,8);
+  row.innerHTML=all.map(t=>`<div class="ts-mini"><div class="av">${t.media&&!t.media.isVideo?`<img src="${t.media.src}" alt="">`:'👤'}</div><div class="sts">${'⭐'.repeat(t.rating||5)}</div><div class="stn">${esc(t.name)}</div><div class="stt">"${esc(t.text.substring(0,55))}${t.text.length>55?'...':''}"</div></div>`).join('');
+}
+
+/* ════════════ BROADCAST MEDIA ════════════ */
+function renderBroadcastHome(){
+  const media=LS.g('jos_media')||{videos:[],images:[],med:[]};
+  const bh=document.getElementById('broadcast-home');if(!bh)return;
+  bh.innerHTML='';
+  if(media.videos&&media.videos[0]){const v=document.createElement('video');v.src=media.videos[0];v.controls=true;v.style.cssText='width:100%;border-radius:12px;margin-bottom:.45rem;max-height:220px;object-fit:cover';bh.appendChild(v);}
+  if(media.images&&media.images.length){const row=document.createElement('div');row.style.cssText='display:flex;gap:.35rem;overflow-x:auto;scrollbar-width:none;margin-bottom:.35rem';media.images.forEach(src=>{const img=document.createElement('img');img.src=src;img.style.cssText='width:85px;height:72px;object-fit:cover;border-radius:8px;flex-shrink:0;cursor:pointer;border:1px solid var(--g2)';img.onclick=()=>openLB(src);row.appendChild(img);});bh.appendChild(row);}
+}
+function renderMedPhotos(){
+  const media=LS.g('jos_media')||{med:[]};
+  ['med-grid-vip','med-grid-dos'].forEach(gid=>{
+    const grid=document.getElementById(gid);if(!grid)return;
+    if(media.med&&media.med.length){grid.innerHTML=media.med.map((src,i)=>`<div class="med-card" onclick="openLB('${src}')"><img src="${src}" style="width:100%;height:110px;object-fit:cover"><div class="med-lbl">Dawa ${i+1}</div></div>`).join('');;}
+  });
+}
+
+/* ════════════ BROADCAST NOTIFICATION ════════════ */
+function checkNewMsg(){
+  initSlider(); // Refresh slider na matangazo mapya
+  const notif=LS.g('jos_notif');const lastRead=LS.g('jos_notif_read')||0;
+  if(notif&&notif.t>lastRead){
+    document.getElementById('nd').classList.add('on');
+    const banner=document.getElementById('nb');
+    document.getElementById('nb-text').textContent=(notif.msg||'').substring(0,80)+(notif.msg?.length>80?'...':'');
+    banner.classList.add('show');setTimeout(()=>banner.classList.remove('show'),6000);
+  }
+}
+function dismissMsg(){document.getElementById('nb').classList.remove('show');document.getElementById('nd').classList.remove('on');LS.s('jos_notif_read',Date.now());}
+
+/* ════════════ SMART NOTIFICATIONS ════════════ */
+function setupNotifs(){
+  setInterval(()=>{
+    const now=new Date();const h=now.getHours();const m=now.getMinutes();
+    const key=`josN_${now.toDateString()}_${h}`;if(LS.g(key))return;
+    let msg=null;
+    if(h===6&&m<5)msg='🌅 Kunywa Maji na Dawa ya JOS sasa!';
+    else if(h===13&&m<5)msg='☀️ Muda wa Protini na Mboga za Majani!';
+    else if(h===21&&m<5)msg='🌙 Muda wa Dawa ya Usiku — JOS Night Burn!';
+    else if(h%2===0&&m<5&&h>=8&&h<=20)msg='💧 Kunywa glasi 1 ya Maji sasa! (JOS Reminder)';
+    if(msg){LS.s(key,true);toast(msg,'i',6000);}
+  },2*60*1000);
+}
+
+/* ════════════ LOGOUT ════════════ */
+function doLogout(){if(!confirm('Una uhakika unataka kutoka?'))return;LS.d('jos_user');SS('s-reg');toast('Umetoka. Karibu tena!','i');}
+
+/* ════════════ ADMIN ════════════ */
+function openAL(){
+  // Admin panel imepewa file yake peke yake: JOS_PUNGUZA_PRO_ADMIN.html
+  toast('🔐 Fungua faili ya Admin: JOS_PUNGUZA_PRO_ADMIN.html','i',5000);
+}
+function closeAL(){}
+function verifyAdmin(){}
+function aLogout(){}
+function loadAdmin(){}
+
+/* Admin clients */
+function saveClient(name,phone,loc){
+  const clients=LS.g('jos_clients')||[];
+  if(!clients.find(c=>c.phone===phone)){clients.push({name,phone,loc:loc||'—',type:'Mgeni',date:fmtDate(new Date().toISOString())});LS.s('jos_clients',clients);}
+}
+function updateClientType(phone,type){
+  const clients=LS.g('jos_clients')||[];const c=clients.find(x=>x.phone===phone);
+  if(c){c.type=type;LS.s('jos_clients',clients);}
+}
+function renderClientsTable(){
+  const clients=LS.g('jos_clients')||[];
+  const tbody=document.getElementById('ct-body');if(!tbody)return;
+  const cnt=document.getElementById('a-clients-count');if(cnt)cnt.textContent=clients.length;
+  if(!clients.length){tbody.innerHTML='<tr><td colspan="5" style="text-align:center;color:rgba(255,255,255,.3);padding:1.2rem">Hakuna wateja bado</td></tr>';return;}
+  tbody.innerHTML=clients.map(c=>{
+    const cls=c.type.includes('Dawa')?'t-med':c.type.includes('VIP')?'t-vip':'t-diet';
+    return`<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${esc(c.loc||'—')}</td><td><span class="tbadge ${cls}">${esc(c.type)}</span></td><td>${esc(c.date)}</td></tr>`;
+  }).join('');
+}
+
+/* Admin media */
+function aUploadVideo(inp){
+  const f=inp.files[0];if(!f)return;
+  if(f.size>100*1024*1024){toast(`❌ Video ni kubwa! Upeo 100MB. Yako: ${(f.size/1024/1024).toFixed(1)}MB`,'e',6000);inp.value='';return;}
+  toast('⏳ Inapakia video...','i',2000);
+  const r=new FileReader();r.onload=e=>{const m=LS.g('jos_media')||{videos:[],images:[],med:[]};m.videos=[e.target.result];LS.s('jos_media',m);toast('✅ Video imepakiwa!','s');aRenderMedia();};r.readAsDataURL(f);
+}
+function aUploadImg(inp){
+  const files=Array.from(inp.files);if(!files.length)return;
+  let done=0;const m=LS.g('jos_media')||{videos:[],images:[],med:[]};
+  files.forEach(f=>{const r=new FileReader();r.onload=e=>{m.images.push(e.target.result);done++;if(done===files.length){LS.s('jos_media',m);toast(`✅ Picha ${files.length} zimepakiwa!`,'s');aRenderMedia();}};r.readAsDataURL(f);});
+}
+function aUploadMed(inp){
+  const files=Array.from(inp.files);if(!files.length)return;
+  let done=0;const m=LS.g('jos_media')||{videos:[],images:[],med:[]};if(!m.med)m.med=[];
+  files.forEach(f=>{const r=new FileReader();r.onload=e=>{m.med.push(e.target.result);done++;if(done===files.length){LS.s('jos_media',m);toast(`✅ Picha za Dawa ${files.length} zimepakiwa!`,'s');aRenderMedia();}};r.readAsDataURL(f);});
+}
+function aRenderMedia(){
+  const grid=document.getElementById('a-media-grid');if(!grid)return;
+  const m=LS.g('jos_media')||{videos:[],images:[],med:[]};
+  grid.innerHTML='';
+  (m.videos||[]).forEach((src,i)=>{const d=document.createElement('div');d.className='adm-media-item';d.innerHTML=`<video src="${src}" muted style="width:100%;height:62px;object-fit:cover"></video><button class="adm-del" onclick="aDelMedia('video',${i})">✕</button>`;grid.appendChild(d);});
+  (m.images||[]).forEach((src,i)=>{const d=document.createElement('div');d.className='adm-media-item';d.innerHTML=`<img src="${src}" style="width:100%;height:62px;object-fit:cover"><button class="adm-del" onclick="aDelMedia('img',${i})">✕</button>`;grid.appendChild(d);});
+  (m.med||[]).forEach((src,i)=>{const d=document.createElement('div');d.className='adm-media-item';d.innerHTML=`<img src="${src}" style="width:100%;height:62px;object-fit:cover;border:2px solid var(--gold)"><button class="adm-del" onclick="aDelMedia('med',${i})">✕</button>`;grid.appendChild(d);});
+}
+function aDelMedia(type,idx){
+  const m=LS.g('jos_media')||{videos:[],images:[],med:[]};
+  if(type==='video')m.videos.splice(idx,1);else if(type==='img')m.images.splice(idx,1);else m.med.splice(idx,1);
+  LS.s('jos_media',m);aRenderMedia();toast('Imefutwa','i');
+}
+
+/* Admin broadcast */
+function saveLink(){const li=document.getElementById('app-link');if(!li?.value.trim()){toast('Weka link kwanza!','e');return;}LS.s('jos_app_link',li.value.trim());toast('✅ Link imehifadhiwa!','s');}
+let _bmedia=null;
+function aBroadcastMedia(inp){
+  const f=inp.files[0];if(!f)return;
+  if(f.size>50*1024*1024){toast('Faili ni kubwa! Upeo 50MB','e');return;}
+  const r=new FileReader();r.onload=e=>{
+    _bmedia={src:e.target.result,isVideo:f.type.startsWith('video/')};
+    const prev=document.getElementById('a-bmedia-prev');
+    if(prev){prev.style.display='block';prev.innerHTML=_bmedia.isVideo?`<video src="${e.target.result}" style="width:100%;max-height:110px;object-fit:cover;border-radius:8px" controls></video>`:`<img src="${e.target.result}" style="width:100%;max-height:110px;object-fit:cover;border-radius:8px">`;}
+    toast('✅ Media ya tangazo imepakiwa!','s');
+  };r.readAsDataURL(f);
+}
+function aSendNotif(){
+  const msg=document.getElementById('a-msg').value.trim();if(!msg){toast('Andika ujumbe kwanza!','e');return;}
+  LS.s('jos_notif',{msg,media:_bmedia||null,t:Date.now()});
+  toast('✅ Arifa imetumwa! Wateja wataona waingiavyo App.','s',4000);
+}
+function aSendWA(){
+  const msg=document.getElementById('a-msg').value.trim()||'Habari kutoka JOS PUNGUZA PRO';
+  const appUrl=LS.g('jos_app_link')||'';
+  let full=`🌿 *JOS PUNGUZA PRO — DR. REVO*\n\n${msg}`;
+  if(appUrl)full+=`\n\n🔗 ${appUrl}`;
+  full+=`\n\n📲 Wasiliana: +255652421286\n#JosPunguzaPro`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(full)}`,'_blank');
+}
+function aSendStatus(){
+  const msg=document.getElementById('a-msg').value.trim();if(!msg){toast('Andika ujumbe kwanza!','e');return;}
+  const appUrl=LS.g('jos_app_link')||'';
+  let full=`🌿 *JOS PUNGUZA PRO — DR. REVO*\n\n${msg}`;
+  if(appUrl)full+=`\n\n🔗 ${appUrl}`;
+  full+=`\n\n📲 Wasiliana: +255652421286\n#JosPunguzaPro #DrRevo #PunguzaUzito`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(full)}`,'_blank');
+  toast('📣 Tangazo limefunguliwa — Wateja waweze kushare Status!','s',4000);
+}
+
+/* Admin testimonials */
+let _tsMedia=null;
+function aTsMedia(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{_tsMedia={src:e.target.result,isVideo:f.type.startsWith('video/')};toast('Media imepakiwa!','s');};r.readAsDataURL(f);}
+function aAddTs(){
+  const name=document.getElementById('ts-name').value.trim();const text=document.getElementById('ts-text').value.trim();
+  if(!name||!text){toast('Ingiza jina na shuhuda!','e');return;}
+  const result=document.getElementById('ts-result').value.trim();
+  const testis=LS.g('jos_testis')||[];
+  testis.push({id:Date.now(),name,result,text,media:_tsMedia||null,rating:5,createdAt:new Date().toISOString(),approved:true});
+  LS.s('jos_testis',testis);
+  _tsMedia=null;['ts-name','ts-result','ts-text'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('ts-media').value='';
+  toast('✅ Shuhuda imeongezwa!','s');renderAdminTs();renderTestiMain();renderTsStrip();updateStats();
+}
+function renderAdminTs(){
+  const pending=LS.g('jos_pending')||[];const testis=LS.g('jos_testis')||[];
+  const pl=document.getElementById('ts-pending-list');const al=document.getElementById('ts-approved-list');
+  if(pl){
+    if(!pending.length)pl.innerHTML='<p style="font-size:.7rem;color:rgba(255,255,255,.3)">Bado hakuna zinazosubiri</p>';
+    else pl.innerHTML=pending.map((t,i)=>`
+      <div style="background:rgba(212,175,55,.07);border:1px solid rgba(212,175,55,.22);border-radius:8px;padding:.6rem .75rem;margin-bottom:.3rem">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.35rem;margin-bottom:.28rem">
+          <div><span style="font-size:.72rem;font-weight:700;color:rgba(255,255,255,.88)">${esc(t.name)}</span> <span style="font-size:.6rem">${'⭐'.repeat(t.rating||5)}</span>${t.phone?`<div style="font-size:.6rem;color:rgba(255,255,255,.38);margin-top:.1rem">${esc(t.phone)}</div>`:''}</div>
+          <div style="display:flex;gap:.28rem;flex-shrink:0"><button class="btn-approve" onclick="approveTs(${i})">✓ OK</button><button class="btn-reject" onclick="rejectTs(${i})">✕</button></div>
+        </div>
+        <p style="font-size:.68rem;color:rgba(255,255,255,.55);font-style:italic;line-height:1.4">"${esc(t.text.substring(0,100))}"</p>
+        ${t.media&&!t.media.isVideo?`<img src="${t.media.src}" style="width:50px;height:42px;object-fit:cover;border-radius:4px;margin-top:.28rem;cursor:pointer" onclick="openLB('${t.media.src}')">`:''}
+      </div>`).join('');
+  }
+  if(al){
+    if(!testis.length)al.innerHTML='<p style="font-size:.7rem;color:rgba(255,255,255,.3)">Bado hakuna zilizoidhinishwa</p>';
+    else al.innerHTML=testis.map((t,i)=>`
+      <div style="background:rgba(255,255,255,.04);border-radius:7px;padding:.5rem .72rem;display:flex;justify-content:space-between;align-items:center;gap:.35rem;margin-bottom:.28rem">
+        <div><span style="font-size:.7rem;font-weight:700;color:rgba(255,255,255,.8)">${esc(t.name)}</span>${t.rating?` <span style="font-size:.58rem">${'⭐'.repeat(t.rating)}</span>`:''}</div>
+        <button class="btn-reject" onclick="deleteTs(${i})">DEL</button>
+      </div>`).join('');
+  }
+}
+function approveTs(idx){
+  const pending=LS.g('jos_pending')||[];if(idx>=pending.length)return;
+  const t=pending.splice(idx,1)[0];t.approved=true;
+  const testis=LS.g('jos_testis')||[];testis.push(t);
+  LS.s('jos_testis',testis);LS.s('jos_pending',pending);
+  toast('✅ Shuhuda imeidhinishwa!','s');renderAdminTs();renderTestiMain();renderTsStrip();updateStats();
+}
+function rejectTs(idx){
+  const pending=LS.g('jos_pending')||[];pending.splice(idx,1);LS.s('jos_pending',pending);
+  toast('Shuhuda imekataliwa','i');renderAdminTs();
+}
+function deleteTs(idx){
+  const testis=LS.g('jos_testis')||[];testis.splice(idx,1);LS.s('jos_testis',testis);
+  toast('Imefutwa','i');renderAdminTs();renderTestiMain();renderTsStrip();updateStats();
+}
+
+/* Admin code generator */
+let _cdTimer=null;
+function genCode(type){
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code='';for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];
+  const isVip=type==='vip';const expAt=Date.now()+CODE_EXP*1000;
+  const codes=LS.g('jos_admin_codes')||{};
+  codes[code]={used:false,type:isVip?'vip':'std',createdAt:new Date().toISOString(),expiresAt:expAt,usedOnDevice:null};
+  LS.s('jos_admin_codes',codes);
+  document.getElementById('gen-disp').textContent=code;
+  const gt=document.getElementById('gen-type');gt.textContent=isVip?'👑 VIP':'⚡ STD';gt.className=`tbadge ${isVip?'t-vip':'t-med'}`;
+  if(_cdTimer)clearInterval(_cdTimer);
+  const ring=document.getElementById('cd-ring');const num=document.getElementById('cd-num');const arc=document.getElementById('cd-arc');const exp=document.getElementById('cd-exp');
+  ring.style.display='flex';exp.style.display='none';
+  const CIRC=194.8;
+  function tick(){
+    const rem=Math.max(0,Math.round((expAt-Date.now())/1000));
+    num.textContent=rem;arc.style.strokeDashoffset=CIRC-(rem/CODE_EXP)*CIRC;
+    arc.style.stroke=rem>30?'var(--gold)':rem>10?'var(--ora)':'var(--red)';
+    if(rem<=0){clearInterval(_cdTimer);exp.style.display='block';const c2=LS.g('jos_admin_codes')||{};if(c2[code]&&!c2[code].used){c2[code].expired=true;LS.s('jos_admin_codes',c2);}renderCodes();}
+  }
+  tick();_cdTimer=setInterval(tick,1000);
+  renderCodes();updateStats();
+  toast(`${isVip?'👑 VIP':'⚡ Standard'} Code: ${code} — Sekunde 60!`,'s',4000);
+}
+function copyCode(){
+  const code=document.getElementById('gen-disp').textContent;
+  if(code==='------'){toast('Generate code kwanza!','w');return;}
+  copyTxt(code);toast(`Code ${code} imenakiliwa!`,'s');
+}
+function shareCode(){
+  const code=document.getElementById('gen-disp').textContent;if(code==='------'){toast('Generate code kwanza!','w');return;}
+  const isVip=document.getElementById('gen-type').textContent.includes('VIP');
+  const msg=encodeURIComponent(`Habari!\n\nHii ni *Activation Code* yako ya *JOS PUNGUZA PRO*:\n\n🔑 CODE: *${code}*\n📦 Aina: ${isVip?'👑 VIP (Miezi 2 + Dawa)':'⚡ STANDARD (Mwezi 1)'}\n⏰ *HARAKA — Code inafaa sekunde 60 tu!*\n\nIngiza code kwenye App sasa hivi.\n\n— DR. REVO 🌿`);
+  window.open(`https://wa.me/?text=${msg}`,'_blank');
+}
+function renderCodes(){
+  const codes=LS.g('jos_admin_codes')||{};const list=document.getElementById('codes-list');if(!list)return;
+  const keys=Object.keys(codes);if(!keys.length){list.innerHTML='<span style="font-size:.65rem;color:rgba(255,255,255,.3)">Bado haijazalishwa</span>';return;}
+  const now=Date.now();
+  list.innerHTML=keys.slice(-20).reverse().map(k=>{
+    const c=codes[k];const isExp=c.expired||(c.expiresAt&&now>c.expiresAt&&!c.used);const isVip=c.type==='vip';
+    let sc,st;if(c.used){sc='#ff9090';st='USED';}else if(isExp){sc='#666';st='EXP';}else{sc=isVip?'var(--gl2)':'#7fff7f';st=isVip?'VIP':'FREE';}
+    const op=(c.used||isExp)?'opacity:.4;text-decoration:line-through':'';
+    return`<div class="code-chip" style="${op}" onclick="copyTxt('${k}');toast('${k} imenakiliwa','s')"><span style="font-family:monospace;font-size:.73rem;color:${isVip?'var(--gl2)':'rgba(255,255,255,.9)'};font-weight:700;letter-spacing:.06em">${k}</span><span style="font-size:.56rem;color:${sc};font-weight:700">${st}</span></div>`;
+  }).join('');
+}
+function updateStats(){
+  const clients=LS.g('jos_clients')||[];const codes=LS.g('jos_admin_codes')||{};
+  const testis=LS.g('jos_testis')||[];const pending=LS.g('jos_pending')||[];
+  const sc=document.getElementById('s-clients');if(sc)sc.textContent=clients.length;
+  const sco=document.getElementById('s-codes');if(sco)sco.textContent=Object.keys(codes).length;
+  const st=document.getElementById('s-testi');if(st)st.textContent=`${testis.length}✅ ${pending.length}⏳`;
+}
+
+/* ════════════ UTILS ════════════ */
+function fmtDate(iso){if(!iso)return'—';const d=new Date(iso);return`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;}
+function pad(n){return String(n).padStart(2,'0');}
+function esc(s){if(!s)return'';return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function copyTxt(t){if(navigator.clipboard)navigator.clipboard.writeText(t).catch(()=>_copy(t));else _copy(t);}
+function _copy(t){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}
+
+/* ════════════ ANNOUNCEMENT SLIDER ════════════ */
+let _sliderIdx=0, _sliderTimer=null, _sliderTotal=0;
+
+function initSlider(){
+  const media=LS.g('jos_media')||{videos:[],images:[],med:[]};
+  const notif=LS.g('jos_notif');
+  
+  // Build slides from: broadcast notif + images + video
+  const slides=[];
+  
+  // Admin broadcast notification as first slide (if exists)
+  if(notif&&notif.msg){
+    slides.push({
+      type:'text',
+      emoji:'📢',
+      title:'Tangazo la DR. REVO',
+      text:notif.msg.substring(0,120)+(notif.msg.length>120?'...':''),
+      media:notif.media||null
+    });
+  }
+  
+  // Images as slides
+  (media.images||[]).forEach((src,i)=>{
+    slides.push({type:'image',src,title:`Picha ${i+1}`,text:''});
+  });
+  
+  // Video as slide
+  if(media.videos&&media.videos[0]){
+    slides.push({type:'video',src:media.videos[0],title:'Video ya DR. REVO',text:''});
+  }
+  
+  // Default slide if no content
+  if(!slides.length){
+    const emptyEl=document.getElementById('ann-empty');
+    const wrapEl=document.getElementById('ann-slider-wrap');
+    // Show nothing — slider stays hidden
+    return;
+  }
+  
+  _sliderTotal=slides.length;
+  const wrap=document.getElementById('ann-slider-wrap');
+  const track=document.getElementById('ann-track');
+  const dots=document.getElementById('ann-dots');
+  
+  if(!wrap||!track||!dots)return;
+  
+  // Build slides HTML
+  track.innerHTML=slides.map((s,i)=>{
+    let mediaHtml='';
+    if(s.type==='image'&&s.src){
+      mediaHtml=`<div class="ann-slide-img"><img src="${s.src}" alt="" onclick="openLB('${s.src}')" style="cursor:pointer"></div>`;
+    } else if(s.type==='video'&&s.src){
+      mediaHtml=`<div class="ann-slide-img"><video src="${s.src}" muted loop autoplay playsinline style="width:100%;height:100%;object-fit:cover;border-radius:10px"></video></div>`;
+    } else if(s.media&&s.media.src){
+      if(s.media.isVideo){
+        mediaHtml=`<div class="ann-slide-img"><video src="${s.media.src}" muted loop autoplay playsinline style="width:100%;height:100%;object-fit:cover;border-radius:10px"></video></div>`;
+      } else {
+        mediaHtml=`<div class="ann-slide-img"><img src="${s.media.src}" alt="" onclick="openLB('${s.media.src}')" style="cursor:pointer"></div>`;
+      }
+    } else {
+      mediaHtml=`<div class="ann-slide-img" style="font-size:1.8rem">${s.emoji||'📢'}</div>`;
+    }
+    return`<div class="ann-slide">${mediaHtml}<div class="ann-slide-txt"><strong>${s.title}</strong>${s.text?`<p>${s.text}</p>`:''}</div></div>`;
+  }).join('');
+  
+  // Build dots
+  dots.innerHTML=slides.map((_,i)=>`<div class="ann-dot${i===0?' on':''}" onclick="goSlide(${i})"></div>`).join('');
+  
+  wrap.style.display='block';
+  _sliderIdx=0;
+  
+  // Auto-scroll every 3 seconds
+  if(_sliderTimer)clearInterval(_sliderTimer);
+  if(slides.length>1){
+    _sliderTimer=setInterval(()=>{
+      _sliderIdx=(_sliderIdx+1)%_sliderTotal;
+      updateSlider();
+    },3000);
+  }
+}
+
+function updateSlider(){
+  const track=document.getElementById('ann-track');
+  const dots=document.querySelectorAll('.ann-dot');
+  if(track)track.style.transform=`translateX(-${_sliderIdx*100}%)`;
+  dots.forEach((d,i)=>d.classList.toggle('on',i===_sliderIdx));
+}
+
+function goSlide(idx){
+  _sliderIdx=idx;updateSlider();
+  // Reset timer
+  if(_sliderTimer){clearInterval(_sliderTimer);if(_sliderTotal>1)_sliderTimer=setInterval(()=>{_sliderIdx=(_sliderIdx+1)%_sliderTotal;updateSlider();},3000);}
+}
+
+/* ════════════ INIT ════════════ */
+function init(){
+  const savedLang=LS.g('jos_lang')||'sw';lang=savedLang;setLang(savedLang,null);
+  renderTsStrip();
+  renderBroadcastHome();
+  initSlider(); // Matangazo ya slider
+  const u=LS.g('jos_user');
+  if(!u){SS('s-reg');return;}
+  if(!u.accessType){setupChoice();SS('s-choice');return;}
+  if(u.activated){loadDash();SS('s-dash');return;}
+  if(u.accessType==='diet'){
+    if(u.trialStartDate){
+      const passed=Math.floor((Date.now()-new Date(u.trialStartDate))/86400000);
+      if(passed>=TRIAL_DAYS){SS('s-lock');}else{loadDash();SS('s-dash');}
+    }else{startTrialCountdown();updateDietShareUI();SS('s-diet');}
+    return;
+  }
+  if(u.accessType==='medicine'){SS('s-act');return;}
+  SS('s-reg');
+}
+
+/* Event listeners */
+document.addEventListener('DOMContentLoaded',()=>{
+  setTimeout(()=>{
+    const ls=document.getElementById('ls');
+    if(ls){ls.style.transition='opacity .5s';ls.style.opacity='0';setTimeout(()=>ls.remove(),500);}
+    init();setupNotifs();
+  },1600);
+  document.getElementById('al-pwd').addEventListener('keydown',e=>{if(e.key==='Enter')verifyAdmin();});
+  document.getElementById('act-code').addEventListener('keydown',e=>{if(e.key==='Enter')verifyCode();});
+  // Initialize star ratings
+  setRating(5);
+});
+
+// Expose all functions
+window.SS=SS;window.setLang=setLang;window.doRegister=doRegister;
+window.goSlide=goSlide;
+window.gotoMedicine=gotoMedicine;window.gotoDiet=gotoDiet;window.startTrial=startTrial;
+window.verifyCode=verifyCode;window.sendPayWA=sendPayWA;window.payWA=payWA;window.contactDR=contactDR;
+window.doLogout=doLogout;window.addWater=addWater;window.resetWater=resetWater;window.calcBMI=calcBMI;
+window.switchTab=switchTab;window.switchPhase=switchPhase;window.switchWeek=switchWeek;window.switchDay=switchDay;
+window.doShare=doShare;window.dietShare=dietShare;window.updateDietShareUI=updateDietShareUI;window.setRating=setRating;window.handleUTFile=handleUTFile;window.submitUT=submitUT;
+window.openLB=openLB;window.closeLB=closeLB;window.closeCM=closeCM;window.dismissMsg=dismissMsg;
+window.openAL=openAL;window.closeAL=closeAL;window.verifyAdmin=verifyAdmin;window.aLogout=aLogout;
+window.aUploadVideo=aUploadVideo;window.aUploadImg=aUploadImg;window.aUploadMed=aUploadMed;window.aDelMedia=aDelMedia;
+window.aBroadcastMedia=aBroadcastMedia;window.aSendNotif=aSendNotif;window.aSendWA=aSendWA;window.aSendStatus=aSendStatus;
+window.saveLink=saveLink;window.aTsMedia=aTsMedia;window.aAddTs=aAddTs;window.approveTs=approveTs;
+window.rejectTs=rejectTs;window.deleteTs=deleteTs;window.genCode=genCode;window.copyCode=copyCode;
+window.shareCode=shareCode;window.copyTxt=copyTxt;
+</script>
+</body>
+</html>
