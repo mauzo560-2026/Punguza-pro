@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>JOS PUNGUZA PRO — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g:#27ae60;--gd:#1a7a42;--gp:#0f5230;--gl:#2ecc71;--gpale:#d5f5e3;
+  --gold:#d4af37;--gl2:#f0d060;--gda:#a07d1a;--gpld:#fdf6dc;
+  --w:#fff;--ow:#f8fdf9;--g1:#f0f4f1;--g2:#dce8df;--g4:#8aab90;--g6:#4a6b52;--g8:#1e3323;
+  --red:#e74c3c;--ora:#e67e22;
+  --sm:0 2px 8px rgba(39,174,96,.12);--md:0 8px 30px rgba(39,174,96,.18);
+  --sgold:0 8px 30px rgba(212,175,55,.25);
+  --r:16px;--rs:8px;--rl:24px;--tr:all .3s cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:'Montserrat',sans-serif;background:#0f1f12;color:#e8f5e9;min-height:100vh}
+button{cursor:pointer;border:none;outline:none;font-family:inherit}
+input,select,textarea{font-family:inherit;outline:none;border:none}
+img{max-width:100%;display:block}
+video{max-width:100%;border-radius:var(--rs)}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--g);border-radius:2px}
+
+/* ── LOGIN SCREEN ── */
+#login-screen{position:fixed;inset:0;background:linear-gradient(145deg,var(--gp),var(--gd));display:flex;align-items:center;justify-content:center;z-index:9999;padding:1.5rem}
+.login-box{background:rgba(255,255,255,.97);border-radius:var(--rl);padding:2.2rem 1.8rem;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center}
+.login-logo{font-size:3rem;margin-bottom:.5rem;display:block}
+.login-title{font-family:'Oswald',sans-serif;font-size:1.5rem;color:var(--gd);font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.2rem}
+.login-sub{font-size:.72rem;color:var(--g6);margin-bottom:1.3rem}
+.login-input{width:100%;padding:.95rem 1rem;border:2px solid var(--g2)!important;border-radius:var(--rs)!important;font-size:1.1rem;text-align:center;letter-spacing:.2em;color:var(--g8);margin-bottom:.7rem;transition:var(--tr)}
+.login-input:focus{border-color:var(--g)!important;box-shadow:0 0 0 3px rgba(39,174,96,.12)}
+.login-btn{width:100%;padding:.95rem;background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;font-size:.85rem;font-weight:800;border-radius:var(--rs);text-transform:uppercase;letter-spacing:.08em;cursor:pointer;transition:var(--tr)}
+.login-btn:hover{transform:translateY(-2px);box-shadow:var(--md)}
+.login-err{color:var(--red);font-size:.75rem;font-weight:600;margin-top:.5rem;display:none;padding:.5rem;background:#ffeaea;border-radius:var(--rs)}
+
+/* ── MAIN ADMIN ── */
+#admin-main{display:none;min-height:100vh;padding-bottom:2rem}
+.adm-top{background:linear-gradient(135deg,var(--gp),var(--gd));padding:1rem 1.2rem;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;box-shadow:0 4px 15px rgba(0,0,0,.3)}
+.adm-brand{display:flex;align-items:center;gap:.5rem}
+.adm-brand-text{font-family:'Oswald',sans-serif;font-size:1.1rem;color:#fff;font-weight:700;letter-spacing:.06em}
+.adm-brand-text span{color:var(--gl2)}
+.adm-badge{background:rgba(212,175,55,.25);color:var(--gl2);font-size:.58rem;font-weight:700;padding:.18rem .52rem;border-radius:4px;border:1px solid rgba(212,175,55,.35);text-transform:uppercase;letter-spacing:.08em}
+.btn-logout{padding:.4rem .85rem;background:rgba(231,76,60,.25);color:#ff9090;font-size:.68rem;font-weight:700;border-radius:6px;border:1px solid rgba(231,76,60,.3)!important;cursor:pointer;text-transform:uppercase;letter-spacing:.06em;transition:var(--tr)}
+.btn-logout:hover{background:rgba(231,76,60,.4)}
+
+.adm-body{padding:1rem}
+
+/* ── TABS ── */
+.adm-tabs{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.4rem;margin-bottom:1rem;scrollbar-width:none}
+.adm-tabs::-webkit-scrollbar{display:none}
+.adm-tab{flex-shrink:0;padding:.5rem 1rem;border-radius:50px;font-size:.7rem;font-weight:700;background:rgba(255,255,255,.07);color:rgba(255,255,255,.6);cursor:pointer;border:1px solid rgba(255,255,255,.1)!important;transition:var(--tr);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.adm-tab.on{background:var(--g);color:#fff;border-color:var(--gd)!important}
+.adm-tab:hover:not(.on){background:rgba(255,255,255,.12);color:#fff}
+
+.adm-panel{display:none}.adm-panel.on{display:block}
+
+/* ── CARDS ── */
+.acard{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:var(--r);padding:1.1rem;margin-bottom:1rem}
+.acard-title{font-family:'Oswald',sans-serif;font-size:.8rem;color:var(--gl2);font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin-bottom:.7rem;padding-bottom:.45rem;border-bottom:1px solid rgba(212,175,55,.2);display:flex;align-items:center;gap:.4rem}
+
+/* ── STATS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-bottom:1rem}
+.stat-box{background:rgba(255,255,255,.05);border-radius:var(--r);padding:.9rem;text-align:center;border:1px solid rgba(255,255,255,.08)}
+.stat-num{font-family:'Oswald',sans-serif;font-size:2rem;font-weight:700;line-height:1}
+.stat-lbl{font-size:.58rem;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.06em;margin-top:.18rem}
+
+/* ── INPUTS ── */
+.ai{width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)!important;border-radius:var(--rs)!important;padding:.65rem .82rem;color:#fff;font-size:.82rem;margin-bottom:.5rem;resize:vertical;min-height:60px;font-family:inherit;transition:var(--tr)}
+.ai:focus{border-color:var(--gold)!important}
+.ai::placeholder{color:rgba(255,255,255,.3)}
+.ai-sm{resize:none;min-height:auto}
+
+/* ── BUTTONS ── */
+.abtn{width:100%;padding:.78rem;background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;font-size:.76rem;font-weight:800;border-radius:var(--rs);text-transform:uppercase;letter-spacing:.06em;cursor:pointer;transition:var(--tr);margin-bottom:.4rem}
+.abtn:hover{transform:translateY(-1px)}
+.abtn-gold{background:linear-gradient(135deg,var(--gold),var(--gda))}
+.abtn-wa{background:linear-gradient(135deg,#25d366,#128c7e)}
+.abtn-purple{background:linear-gradient(135deg,#7b1fa2,#4a148c)}
+.abtn-sm{width:auto;padding:.5rem .9rem;font-size:.7rem}
+.abtn-outline{background:none;border:1px solid rgba(255,255,255,.2)!important;color:rgba(255,255,255,.7)}
+.abtn-outline:hover{background:rgba(255,255,255,.08);color:#fff}
+.btn-approve{background:rgba(39,174,96,.45);color:#7fff7f;border:1px solid rgba(39,174,96,.35)!important;padding:.25rem .65rem;border-radius:5px;font-size:.62rem;font-weight:800;cursor:pointer}
+.btn-reject{background:rgba(231,76,60,.3);color:#ff9090;border:1px solid rgba(231,76,60,.28)!important;padding:.25rem .65rem;border-radius:5px;font-size:.62rem;font-weight:800;cursor:pointer}
+
+/* ── UPLOAD BTN ── */
+.ubtn{width:100%;background:rgba(255,255,255,.06);border:2px dashed rgba(212,175,55,.45)!important;border-radius:var(--r);padding:.95rem;display:flex;flex-direction:column;align-items:center;gap:.28rem;cursor:pointer;transition:var(--tr);margin-bottom:.6rem;-webkit-tap-highlight-color:rgba(212,175,55,.2)}
+.ubtn:hover,.ubtn:active{border-color:var(--gold)!important;background:rgba(212,175,55,.1)}
+.ubtn .ut{font-size:.75rem;font-weight:800;color:var(--gl2);text-transform:uppercase;letter-spacing:.06em}
+.ubtn .us{font-size:.62rem;color:rgba(255,255,255,.4);font-weight:500}
+
+/* ── TABLE ── */
+.ct{width:100%;border-collapse:collapse;font-size:.72rem}
+.ct th{background:rgba(212,175,55,.15);color:var(--gl2);font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:.5rem .65rem;text-align:left;font-size:.6rem}
+.ct td{padding:.5rem .65rem;color:rgba(255,255,255,.8);border-bottom:1px solid rgba(255,255,255,.05);font-size:.7rem}
+.ct tr:last-child td{border-bottom:none}
+.tbadge{display:inline-block;padding:.16rem .42rem;border-radius:4px;font-size:.58rem;font-weight:700;text-transform:uppercase}
+.t-med{background:rgba(39,174,96,.25);color:#7fff7f}
+.t-vip{background:rgba(212,175,55,.28);color:var(--gl2)}
+.t-diet{background:rgba(230,126,34,.22);color:#ffcc88}
+
+/* ── CODE GENERATOR ── */
+.gen-box{display:flex;align-items:center;gap:.45rem;margin-bottom:.6rem}
+.gen-disp{flex:1;min-width:100px;background:rgba(0,0,0,.3);border:1px solid rgba(212,175,55,.3)!important;border-radius:var(--rs)!important;padding:.7rem .9rem;font-family:monospace;font-size:1.1rem;font-weight:700;color:var(--gl2);letter-spacing:.18em;text-align:center}
+.cd-ring-wrap{display:flex;flex-direction:column;align-items:center;gap:.35rem;margin:.55rem 0}
+.cd-ring{position:relative;width:78px;height:78px}
+.cd-ring svg{transform:rotate(-90deg);width:78px;height:78px}
+.cd-tr{fill:none;stroke:rgba(212,175,55,.2);stroke-width:6}
+.cd-fi{fill:none;stroke:var(--gold);stroke-width:6;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear,stroke .5s}
+.cd-num{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Oswald',sans-serif;font-size:1.35rem;font-weight:700;color:var(--gl2)}
+.cd-lbl{font-size:.62rem;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+.code-exp-msg{color:#ff7070;font-size:.72rem;font-weight:700;text-align:center;padding:.35rem;display:none}
+.mk-box{background:rgba(212,175,55,.1);border:2px solid var(--gold);border-radius:var(--rs);padding:.85rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+.mk-val{font-family:monospace;font-size:1.05rem;font-weight:700;color:var(--gl2);letter-spacing:.12em}
+.mk-note{font-size:.64rem;color:rgba(255,255,255,.4);margin-top:.18rem}
+.code-chip{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:5px;padding:.22rem .52rem;display:inline-flex;align-items:center;gap:.32rem;cursor:pointer;margin:.18rem}
+.code-chip:hover{border-color:var(--gold)}
+
+/* ── MEDIA GRID ── */
+.media-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.45rem;margin-top:.6rem}
+.media-item{position:relative;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.05)}
+.media-item img,.media-item video{width:100%;height:65px;object-fit:cover}
+.media-del{position:absolute;top:2px;right:2px;background:rgba(231,76,60,.85);color:#fff;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.6rem;cursor:pointer;border:none}
+
+/* ── SHARE STATS ── */
+.share-item{background:rgba(255,255,255,.04);border-radius:6px;padding:.45rem .65rem;display:flex;justify-content:space-between;align-items:center;margin-bottom:.28rem}
+
+/* ── TOAST ── */
+#tc{position:fixed;top:1rem;left:1rem;right:1rem;z-index:9998;display:flex;flex-direction:column;gap:.4rem;pointer-events:none}
+.toast{background:var(--g8);color:#fff;padding:.8rem 1.1rem;border-radius:var(--rs);font-size:.8rem;font-weight:600;box-shadow:0 8px 25px rgba(0,0,0,.25);border-left:4px solid var(--g);animation:tIn .4s ease;pointer-events:all;max-width:420px;margin:0 auto;width:100%}
+.toast.s{border-left-color:var(--g)}.toast.e{border-left-color:var(--red)}.toast.w{border-left-color:var(--gold)}.toast.i{border-left-color:#3498db}
+@keyframes tIn{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div id="tc"></div>
+
+<!-- ══ LOGIN ══ -->
+<div id="login-screen">
+  <div class="login-box">
+    <span class="login-logo">🔐</span>
+    <h2 class="login-title">Admin Panel</h2>
+    <p class="login-sub">JOS PUNGUZA PRO — DR. REVO</p>
+    <input type="password" id="pwd" class="login-input" placeholder="••••••••" onkeydown="if(event.key==='Enter')login()">
+    <button class="login-btn" onclick="login()">INGIA →</button>
+    <div class="login-err" id="login-err">❌ Neno la siri si sahihi!</div>
+  </div>
+</div>
+
+<!-- ══ MAIN ADMIN ══ -->
+<div id="admin-main">
+  <div class="adm-top">
+    <div class="adm-brand">
+      <span style="font-size:1.1rem">🌿</span>
+      <div><div class="adm-brand-text">JOS <span>PUNGUZA</span> PRO</div><div style="font-size:.5rem;color:rgba(255,255,255,.5);letter-spacing:.12em;text-transform:uppercase">Admin Panel</div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:.5rem">
+      <span class="adm-badge">DR. REVO</span>
+      <button class="btn-logout" onclick="logout()">↩ TOKA</button>
+    </div>
+  </div>
+
+  <div class="adm-body">
+    <!-- Stats Overview -->
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-num" style="color:var(--gl)" id="s-clients">0</div><div class="stat-lbl">Wateja</div></div>
+      <div class="stat-num-box stat-box"><div class="stat-num" style="color:var(--gl2)" id="s-codes">0</div><div class="stat-lbl">Codes</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:#d4a0ff" id="s-testi">0<span style="font-size:.7rem">✅</span></div><div class="stat-lbl">Shuhuda</div></div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-num" style="color:#ffab00" id="s-shares">0</div><div class="stat-lbl">Shares</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:#ff9090" id="s-pending">0</div><div class="stat-lbl">Pending</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:var(--gl)" id="s-active">0</div><div class="stat-lbl">Wanafanya kazi</div></div>
+    </div>
+
+    <!-- TABS -->
+    <div class="adm-tabs">
+      <button class="adm-tab on" onclick="switchPanel('media',this)">🎬 Media</button>
+      <button class="adm-tab" onclick="switchPanel('broadcast',this)">📢 Tangazo</button>
+      <button class="adm-tab" onclick="switchPanel('codes',this)">🔑 Codes</button>
+      <button class="adm-tab" onclick="switchPanel('clients',this)">👥 Wateja</button>
+      <button class="adm-tab" onclick="switchPanel('testi',this)">⭐ Shuhuda</button>
+      <button class="adm-tab" onclick="switchPanel('shares',this)">📣 Shares</button>
+      <button class="adm-tab" onclick="switchPanel('settings',this)">⚙️ Mipangilio</button>
+    </div>
+
+    <!-- PANEL: MEDIA -->
+    <div class="adm-panel on" id="p-media">
+      <div class="acard">
+        <div class="acard-title">🎬 Pakia Video & Picha</div>
+        <p style="font-size:.65rem;color:rgba(255,255,255,.4);margin-bottom:.75rem;line-height:1.5">
+          📐 <strong style="color:var(--gl2)">Picha:</strong> 1080×1080px · JPG/PNG · chini ya 5MB<br>
+          📐 <strong style="color:var(--gl2)">Video:</strong> 1080×1920px · MP4 · chini ya 100MB · Compress na HandBrake au Video Compressor
+        </p>
+        <input type="file" accept="video/*" style="display:none;position:absolute" id="a-vid" onchange="aUploadVid(this)">
+        <input type="file" accept="image/*" multiple style="display:none;position:absolute" id="a-img" onchange="aUploadImg(this)">
+        <input type="file" accept="image/*" multiple style="display:none;position:absolute" id="a-med" onchange="aUploadMed(this)">
+        <button type="button" onclick="document.getElementById('a-vid').click()" class="ubtn"><span style="font-size:1.8rem">🎬</span><span class="ut">PAKIA VIDEO (Inaonekana Kwanza)</span><span class="us">MP4 · chini ya 100MB</span></button>
+        <button type="button" onclick="document.getElementById('a-img').click()" class="ubtn"><span style="font-size:1.8rem">📸</span><span class="ut">PAKIA PICHA (Matangazo)</span><span class="us">JPG/PNG · chini ya 5MB · Nyingi zinaweza</span></button>
+        <button type="button" onclick="document.getElementById('a-med').click()" class="ubtn"><span style="font-size:1.8rem">💊</span><span class="ut">PICHA ZA DAWA</span><span class="us">Zinaonekana VIP & Dosage tab</span></button>
+        <div class="media-grid" id="a-media-grid"></div>
+      </div>
+    </div>
+
+    <!-- PANEL: BROADCAST -->
+    <div class="adm-panel" id="p-broadcast">
+      <div class="acard">
+        <div class="acard-title">🔗 Link ya App</div>
+        <div style="display:flex;gap:.4rem">
+          <input type="text" id="app-link" class="ai ai-sm" style="flex:1;min-height:auto;padding:.6rem .78rem;margin-bottom:0" placeholder="https://...">
+          <button onclick="saveLink()" class="abtn abtn-sm abtn-gold" style="flex-shrink:0;margin-bottom:0">💾 HIFADHI</button>
+        </div>
+        <p style="font-size:.62rem;color:rgba(255,255,255,.35);margin-top:.4rem">Link hii itatumwa wakati wateja wanashare App</p>
+      </div>
+      <div class="acard">
+        <div class="acard-title">📢 Tuma Tangazo</div>
+        <textarea class="ai" id="a-msg" placeholder="Andika ujumbe hapa..."></textarea>
+        <input type="file" accept="image/*,video/*" style="display:none;position:absolute" id="a-bmedia" onchange="aBMedia(this)">
+        <button type="button" onclick="document.getElementById('a-bmedia').click()" class="ubtn" style="margin-bottom:.5rem"><span style="font-size:1.4rem">🖼️</span><span class="ut">PICHA/VIDEO YA TANGAZO (Optional)</span><span class="us">Itatumwa pamoja na ujumbe</span></button>
+        <div id="a-bmedia-prev" style="display:none;margin-bottom:.5rem;border-radius:8px;overflow:hidden;max-height:120px"></div>
+        <button class="abtn" onclick="aSendNotif()">🔔 TUMA ARIFA KWENYE APP (Wateja Wote)</button>
+        <button class="abtn abtn-wa" onclick="aSendWA()">📲 TUMA WHATSAPP</button>
+        <button class="abtn abtn-purple" onclick="aSendStatus()">📣 WATEJA WASHARE STATUS</button>
+      </div>
+    </div>
+
+    <!-- PANEL: CODES -->
+    <div class="adm-panel" id="p-codes">
+      <div class="acard">
+        <div class="acard-title">🔑 Generator ya Codes (Sekunde 60)</div>
+        <div class="cd-ring-wrap" id="cd-ring-wrap" style="display:none">
+          <div class="cd-ring"><svg viewBox="0 0 78 78"><circle class="cd-tr" cx="39" cy="39" r="31"/><circle class="cd-fi" id="cd-arc" cx="39" cy="39" r="31"/></svg><span class="cd-num" id="cd-num">60</span></div>
+          <span class="cd-lbl">Sekunde za Code</span>
+        </div>
+        <div class="code-exp-msg" id="cd-exp">⛔ CODE IMEISHA — Zalisha Mpya</div>
+        <div class="gen-box">
+          <div class="gen-disp" id="gen-disp">------</div>
+          <span id="gen-type" style="font-size:.68rem;font-weight:700;padding:.18rem .48rem;border-radius:4px">—</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-bottom:.5rem">
+          <button class="abtn" style="margin-bottom:0;background:linear-gradient(135deg,var(--g),var(--gd))" onclick="genCode('std')">⚡ STANDARD<br><small style="font-size:.58rem;opacity:.85">Lishe Mwezi 1</small></button>
+          <button class="abtn abtn-gold" style="margin-bottom:0" onclick="genCode('vip')">👑 VIP CODE<br><small style="font-size:.58rem;opacity:.85">Dawa / Miezi 2</small></button>
+        </div>
+        <div style="display:flex;gap:.4rem;margin-bottom:.7rem">
+          <button class="abtn abtn-outline abtn-sm" onclick="copyCode()">📋 COPY CODE</button>
+          <button class="abtn abtn-wa abtn-sm" onclick="shareCode()">📲 TUMA WA</button>
+        </div>
+        <p style="font-size:.62rem;color:rgba(255,255,255,.35);line-height:1.5;margin-bottom:.6rem">⏱️ Code ina maisha ya <strong style="color:var(--gold)">SEKUNDE 60</strong> tu. Itume haraka kwa mteja!</p>
+        <div class="acard-title" style="font-size:.65rem;margin-bottom:.4rem">Codes (Hivi Karibuni)</div>
+        <div id="codes-list" style="display:flex;flex-wrap:wrap"></div>
+      </div>
+      <div class="acard">
+        <div class="acard-title">👑 Master Key</div>
+        <div class="mk-box">
+          <div><div class="mk-val">REVO-KING-2026</div><div class="mk-note">Inafungua simu yoyote — Haitaandikwa USED · Dawa user anapata access zote</div></div>
+          <button onclick="copyTxt('REVO-KING-2026')" style="padding:.38rem .72rem;background:rgba(212,175,55,.18);color:var(--gold);border:1px solid var(--gold)!important;border-radius:6px;font-size:.68rem;font-weight:700;cursor:pointer">📋 COPY</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: CLIENTS -->
+    <div class="adm-panel" id="p-clients">
+      <div class="acard">
+        <div class="acard-title">👥 Wateja <span id="clients-count" style="background:rgba(39,174,96,.2);color:var(--gl);font-size:.6rem;padding:.12rem .4rem;border-radius:50px;font-family:'Montserrat',sans-serif">0</span></div>
+        <div style="overflow-x:auto">
+          <table class="ct">
+            <thead><tr><th>Jina</th><th>WhatsApp</th><th>Eneo</th><th>Aina</th><th>Tarehe</th></tr></thead>
+            <tbody id="ct-body"><tr><td colspan="5" style="text-align:center;color:rgba(255,255,255,.3);padding:1.2rem">Hakuna wateja bado</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: TESTI -->
+    <div class="adm-panel" id="p-testi">
+      <div class="acard">
+        <div class="acard-title">➕ Ongeza Shuhuda Mpya</div>
+        <input type="text" id="ts-name" class="ai ai-sm" style="min-height:auto;padding:.6rem .78rem" placeholder="Jina la mteja...">
+        <input type="text" id="ts-result" class="ai ai-sm" style="min-height:auto;padding:.6rem .78rem" placeholder="Matokeo (mfano: Nilipungua kg 8)">
+        <textarea id="ts-text" class="ai" style="min-height:55px" placeholder="Shuhuda (maneno yake mwenyewe)..."></textarea>
+        <input type="file" accept="image/*,video/*" style="display:none;position:absolute" id="ts-media" onchange="aTsMedia(this)">
+        <button type="button" onclick="document.getElementById('ts-media').click()" class="ubtn" style="margin-bottom:.4rem"><span style="font-size:1.2rem">📸</span><span class="ut">PAKIA PICHA/VIDEO YA MTEJA</span><span class="us">Optional · Gallery itafunguka</span></button>
+        <button class="abtn" onclick="aAddTs()">✅ ONGEZA SHUHUDA</button>
+      </div>
+      <div class="acard">
+        <div class="acard-title">⏳ Zinasubiri Idhini <span id="pending-count" style="background:rgba(255,171,0,.2);color:#ffab00;font-size:.6rem;padding:.12rem .4rem;border-radius:50px">0</span></div>
+        <div id="ts-pending" style="display:flex;flex-direction:column;gap:.35rem"></div>
+      </div>
+      <div class="acard">
+        <div class="acard-title">✅ Zilizoidhinishwa</div>
+        <div id="ts-approved" style="display:flex;flex-direction:column;gap:.3rem"></div>
+      </div>
+    </div>
+
+    <!-- PANEL: SHARES -->
+    <div class="adm-panel" id="p-shares">
+      <div class="acard">
+        <div class="acard-title">📣 Shares za Wateja</div>
+        <p style="font-size:.68rem;color:rgba(255,255,255,.45);margin-bottom:.75rem;line-height:1.5">
+          Kila namba ya simu ina counter yake. Namba moja haiwezi kujihesabu mara mbili.<br>
+          <strong style="color:var(--gl2)">50 shares</strong> → Mwezi 1 Bure &nbsp;|&nbsp; <strong style="color:#7fff7f">100 shares</strong> → Mwezi 2 Bure
+        </p>
+        <div id="shares-list" style="display:flex;flex-direction:column;gap:.3rem"></div>
+      </div>
+    </div>
+
+    <!-- PANEL: SETTINGS -->
+    <div class="adm-panel" id="p-settings">
+      <div class="acard">
+        <div class="acard-title">⚠️ Hatua za Hatari</div>
+        <button class="abtn" style="background:rgba(231,76,60,.3);border:1px solid rgba(231,76,60,.4)!important;margin-bottom:.4rem" onclick="clearShares()">🔄 Futa Shares Zote</button>
+        <button class="abtn" style="background:rgba(231,76,60,.3);border:1px solid rgba(231,76,60,.4)!important;margin-bottom:.4rem" onclick="clearClients()">🔄 Futa Wateja Wote</button>
+        <button class="abtn" style="background:rgba(231,76,60,.5);border:1px solid var(--red)!important" onclick="clearAll()">💀 FUTA KILA KITU (Reset Kamili)</button>
+        <p style="font-size:.65rem;color:rgba(255,255,255,.35);margin-top:.5rem">⚠️ Hatua hizi haziwezi kuundwa upya!</p>
+      </div>
+    </div>
+
+  </div><!-- /adm-body -->
+</div><!-- /admin-main -->
+
+<script>
+const ADMIN_PWD='Revo2026';
+const DR_WA='255652421286', PAY_WA='25567363327';
+const CODE_EXP=60;
+
+/* ── STORAGE ── */
+const LS={
+  g:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
+  s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+  d:k=>{try{localStorage.removeItem(k)}catch(e){}}
+};
+
+/* ── TOAST ── */
+function toast(msg,t='s',dur=3500){
+  const c=document.getElementById('tc');const el=document.createElement('div');el.className=`toast ${t}`;
+  const ic={s:'✅',e:'❌',w:'⚠️',i:'ℹ️'};el.textContent=`${ic[t]||''} ${msg}`;c.appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transform='translateY(-14px)';el.style.transition='all .4s';setTimeout(()=>el.remove(),400);},dur);
+}
+function copyTxt(t){if(navigator.clipboard)navigator.clipboard.writeText(t).catch(()=>_cp(t));else _cp(t);}
+function _cp(t){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}
+function esc(s){if(!s)return'';return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmtDate(iso){if(!iso)return'—';const d=new Date(iso);return`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;}
+
+/* ── LOGIN ── */
+function login(){
+  const p=document.getElementById('pwd').value;
+  if(p===ADMIN_PWD){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('admin-main').style.display='block';
+    loadAll();
+  } else {
+    document.getElementById('login-err').style.display='block';
+    document.getElementById('pwd').value='';
+  }
+}
+function logout(){
+  document.getElementById('admin-main').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('pwd').value='';
+  document.getElementById('login-err').style.display='none';
+}
+
+/* ── PANEL SWITCHING ── */
+function switchPanel(name,btn){
+  document.querySelectorAll('.adm-panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.adm-tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById(`p-${name}`).classList.add('on');
+  btn.classList.add('on');
+}
+
+/* ── LOAD ALL ── */
+function loadAll(){
+  updateStats();
+  renderClients();
+  renderMedia();
+  renderCodes();
+  renderTs();
+  renderShares();
+  const sl=LS.g('jos_app_link');const li=document.getElementById('app-link');if(sl&&li)li.value=sl;
+}
+
+/* ── STATS ── */
+function updateStats(){
+  const clients=LS.g('jos_clients')||[];
+  const codes=LS.g('jos_admin_codes')||{};
+  const testis=LS.g('jos_testis')||[];
+  const pending=LS.g('jos_pending')||[];
+  const log=LS.g('jos_share_log')||[];
+  document.getElementById('s-clients').textContent=clients.length;
+  document.getElementById('s-codes').textContent=Object.keys(codes).length;
+  document.getElementById('s-testi').innerHTML=`${testis.length}<span style="font-size:.7rem">✅</span>`;
+  document.getElementById('s-shares').textContent=log.length;
+  document.getElementById('s-pending').textContent=pending.length;
+  document.getElementById('s-active').textContent=clients.filter(c=>c.type!=='Mgeni').length;
+  const cc=document.getElementById('clients-count');if(cc)cc.textContent=clients.length;
+  const pc=document.getElementById('pending-count');if(pc)pc.textContent=pending.length;
+}
+
+/* ── CLIENTS ── */
+function renderClients(){
+  const clients=LS.g('jos_clients')||[];
+  const tbody=document.getElementById('ct-body');if(!tbody)return;
+  if(!clients.length){tbody.innerHTML='<tr><td colspan="5" style="text-align:center;color:rgba(255,255,255,.3);padding:1.2rem">Hakuna wateja bado</td></tr>';return;}
+  tbody.innerHTML=[...clients].reverse().map(c=>{
+    const cls=c.type.includes('Dawa')?'t-med':c.type.includes('VIP')?'t-vip':'t-diet';
+    return`<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${esc(c.loc||'—')}</td><td><span class="tbadge ${cls}">${esc(c.type)}</span></td><td>${esc(c.date)}</td></tr>`;
+  }).join('');
+}
+
+/* ── MEDIA ── */
+function aUploadVid(inp){
+  const f=inp.files[0];if(!f)return;
+  if(f.size>100*1024*1024){toast(`❌ Video ni kubwa! Upeo 100MB. Yako: ${(f.size/1024/1024).toFixed(1)}MB`,'e',6000);inp.value='';return;}
+  toast('⏳ Inapakia video...','i',2000);
+  const r=new FileReader();r.onload=e=>{const m=LS.g('jos_media')||{videos:[],images:[],med:[]};m.videos=[e.target.result];LS.s('jos_media',m);toast('✅ Video imepakiwa!','s');renderMedia();};r.readAsDataURL(f);
+}
+function aUploadImg(inp){
+  const files=Array.from(inp.files);if(!files.length)return;
+  let done=0;const m=LS.g('jos_media')||{videos:[],images:[],med:[]};
+  files.forEach(f=>{const r=new FileReader();r.onload=e=>{m.images.push(e.target.result);done++;if(done===files.length){LS.s('jos_media',m);toast(`✅ Picha ${files.length} zimepakiwa!`,'s');renderMedia();}};r.readAsDataURL(f);});
+}
+function aUploadMed(inp){
+  const files=Array.from(inp.files);if(!files.length)return;
+  let done=0;const m=LS.g('jos_media')||{videos:[],images:[],med:[]};if(!m.med)m.med=[];
+  files.forEach(f=>{const r=new FileReader();r.onload=e=>{m.med.push(e.target.result);done++;if(done===files.length){LS.s('jos_media',m);toast(`✅ Picha za Dawa ${files.length} zimepakiwa!`,'s');renderMedia();}};r.readAsDataURL(f);});
+}
+function renderMedia(){
+  const grid=document.getElementById('a-media-grid');if(!grid)return;
+  const m=LS.g('jos_media')||{videos:[],images:[],med:[]};
+  grid.innerHTML='';
+  const add=(src,type,i)=>{const d=document.createElement('div');d.className='media-item';d.innerHTML=type==='vid'?`<video src="${src}" muted style="width:100%;height:65px;object-fit:cover"></video><button class="media-del" onclick="delMedia('vid',${i})">✕</button>`:`<img src="${src}" style="width:100%;height:65px;object-fit:cover${type==='med'?';border:2px solid var(--gold)':''}" ><button class="media-del" onclick="delMedia('${type}',${i})">✕</button>`;grid.appendChild(d);};
+  (m.videos||[]).forEach((s,i)=>add(s,'vid',i));
+  (m.images||[]).forEach((s,i)=>add(s,'img',i));
+  (m.med||[]).forEach((s,i)=>add(s,'med',i));
+}
+function delMedia(type,idx){
+  const m=LS.g('jos_media')||{videos:[],images:[],med:[]};
+  if(type==='vid')m.videos.splice(idx,1);else if(type==='img')m.images.splice(idx,1);else m.med.splice(idx,1);
+  LS.s('jos_media',m);renderMedia();toast('Imefutwa','i');
+}
+
+/* ── BROADCAST ── */
+function saveLink(){const li=document.getElementById('app-link');if(!li?.value.trim()){toast('Weka link kwanza!','e');return;}LS.s('jos_app_link',li.value.trim());toast('✅ Link imehifadhiwa!','s');}
+let _bmedia=null;
+function aBMedia(inp){
+  const f=inp.files[0];if(!f)return;
+  if(f.size>50*1024*1024){toast('Faili ni kubwa! Upeo 50MB','e');return;}
+  const r=new FileReader();r.onload=e=>{
+    _bmedia={src:e.target.result,isVideo:f.type.startsWith('video/')};
+    const prev=document.getElementById('a-bmedia-prev');
+    if(prev){prev.style.display='block';prev.innerHTML=_bmedia.isVideo?`<video src="${e.target.result}" style="width:100%;max-height:110px;object-fit:cover;border-radius:8px" controls></video>`:`<img src="${e.target.result}" style="width:100%;max-height:110px;object-fit:cover;border-radius:8px">`;}
+    toast('✅ Media ya tangazo imepakiwa!','s');
+  };r.readAsDataURL(f);
+}
+function aSendNotif(){
+  const msg=document.getElementById('a-msg').value.trim();if(!msg){toast('Andika ujumbe kwanza!','e');return;}
+  LS.s('jos_notif',{msg,media:_bmedia||null,t:Date.now()});
+  toast('✅ Arifa imetumwa! Wateja wataona waingiavyo App.','s',4000);
+}
+function aSendWA(){
+  const msg=document.getElementById('a-msg').value.trim()||'Habari kutoka JOS PUNGUZA PRO';
+  const appUrl=LS.g('jos_app_link')||'';
+  let full=`🌿 *JOS PUNGUZA PRO — DR. REVO*\n\n${msg}`;
+  if(appUrl)full+=`\n\n🔗 ${appUrl}`;
+  full+=`\n\n📲 Wasiliana: +255652421286`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(full)}`);
+}
+function aSendStatus(){
+  const msg=document.getElementById('a-msg').value.trim();if(!msg){toast('Andika ujumbe kwanza!','e');return;}
+  const appUrl=LS.g('jos_app_link')||'';
+  let full=`🌿 *JOS PUNGUZA PRO — DR. REVO*\n\n${msg}`;
+  if(appUrl)full+=`\n\n🔗 ${appUrl}`;
+  full+=`\n\n📲 +255652421286\n#JosPunguzaPro #DrRevo`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(full)}`);
+  toast('📣 Tangazo limefunguliwa — Wateja waweze kushare!','s',4000);
+}
+
+/* ── CODE GENERATOR ── */
+let _cdT=null;
+function genCode(type){
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code='';for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];
+  const isVip=type==='vip';const expAt=Date.now()+CODE_EXP*1000;
+  const codes=LS.g('jos_admin_codes')||{};
+  codes[code]={used:false,type:isVip?'vip':'std',createdAt:new Date().toISOString(),expiresAt:expAt,usedOnDevice:null};
+  LS.s('jos_admin_codes',codes);
+  document.getElementById('gen-disp').textContent=code;
+  const gt=document.getElementById('gen-type');
+  gt.textContent=isVip?'👑 VIP':'⚡ STD';
+  gt.style.background=isVip?'rgba(212,175,55,.28)':'rgba(39,174,96,.25)';
+  gt.style.color=isVip?'var(--gl2)':'#7fff7f';
+  if(_cdT)clearInterval(_cdT);
+  const wrap=document.getElementById('cd-ring-wrap');const num=document.getElementById('cd-num');const arc=document.getElementById('cd-arc');const exp=document.getElementById('cd-exp');
+  wrap.style.display='flex';exp.style.display='none';
+  const CIRC=194.8;
+  function tick(){
+    const rem=Math.max(0,Math.round((expAt-Date.now())/1000));
+    num.textContent=rem;arc.style.strokeDashoffset=CIRC-(rem/CODE_EXP)*CIRC;
+    arc.style.stroke=rem>30?'var(--gold)':rem>10?'var(--ora)':'var(--red)';
+    if(rem<=0){clearInterval(_cdT);exp.style.display='block';const c2=LS.g('jos_admin_codes')||{};if(c2[code]&&!c2[code].used){c2[code].expired=true;LS.s('jos_admin_codes',c2);}renderCodes();}
+  }
+  tick();_cdT=setInterval(tick,1000);
+  renderCodes();updateStats();
+  toast(`${isVip?'👑 VIP':'⚡ Standard'} Code: ${code} — Sekunde 60!`,'s',4000);
+}
+function copyCode(){const code=document.getElementById('gen-disp').textContent;if(code==='------'){toast('Generate code kwanza!','w');return;}copyTxt(code);toast(`Code ${code} imenakiliwa!`,'s');}
+function shareCode(){
+  const code=document.getElementById('gen-disp').textContent;if(code==='------'){toast('Generate code kwanza!','w');return;}
+  const isVip=document.getElementById('gen-type').textContent.includes('VIP');
+  const msg=encodeURIComponent(`Habari!\n\nHii ni *Activation Code* yako ya *JOS PUNGUZA PRO*:\n\n🔑 CODE: *${code}*\n📦 Aina: ${isVip?'👑 VIP (Dawa + Miezi 2)':'⚡ STANDARD (Mwezi 1)'}\n⏰ *HARAKA — Code inafaa sekunde 60 tu!*\n\nIngiza code kwenye App sasa hivi.\n\n— DR. REVO 🌿`);
+  window.open(`https://wa.me/?text=${msg}`);
+}
+function renderCodes(){
+  const codes=LS.g('jos_admin_codes')||{};const list=document.getElementById('codes-list');if(!list)return;
+  const keys=Object.keys(codes);if(!keys.length){list.innerHTML='<span style="font-size:.65rem;color:rgba(255,255,255,.3)">Bado haijazalishwa codes</span>';return;}
+  const now=Date.now();
+  list.innerHTML=keys.slice(-30).reverse().map(k=>{
+    const c=codes[k];const isExp=c.expired||(c.expiresAt&&now>c.expiresAt&&!c.used);const isVip=c.type==='vip';
+    let sc,st;if(c.used){sc='#ff9090';st='USED';}else if(isExp){sc='#666';st='EXP';}else{sc=isVip?'var(--gl2)':'#7fff7f';st=isVip?'VIP':'FREE';}
+    const op=(c.used||isExp)?'opacity:.4;text-decoration:line-through':'';
+    return`<span class="code-chip" style="${op}" onclick="copyTxt('${k}');toast('${k} imenakiliwa','s')"><span style="font-family:monospace;font-size:.73rem;color:${isVip?'var(--gl2)':'rgba(255,255,255,.9)'};font-weight:700;letter-spacing:.06em">${k}</span><span style="font-size:.56rem;color:${sc};font-weight:700">${st}</span></span>`;
+  }).join('');
+}
+
+/* ── TESTIMONIALS ── */
+let _tsMedia=null;
+function aTsMedia(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{_tsMedia={src:e.target.result,isVideo:f.type.startsWith('video/')};toast('Media imepakiwa!','s');};r.readAsDataURL(f);}
+function aAddTs(){
+  const name=document.getElementById('ts-name').value.trim();const text=document.getElementById('ts-text').value.trim();
+  if(!name||!text){toast('Ingiza jina na shuhuda!','e');return;}
+  const result=document.getElementById('ts-result').value.trim();
+  const testis=LS.g('jos_testis')||[];
+  testis.push({id:Date.now(),name,result,text,media:_tsMedia||null,rating:5,createdAt:new Date().toISOString(),approved:true});
+  LS.s('jos_testis',testis);_tsMedia=null;
+  ['ts-name','ts-result','ts-text'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('ts-media').value='';
+  toast('✅ Shuhuda imeongezwa!','s');renderTs();updateStats();
+}
+function approveTs(idx){
+  const pending=LS.g('jos_pending')||[];if(idx>=pending.length)return;
+  const t=pending.splice(idx,1)[0];t.approved=true;
+  const testis=LS.g('jos_testis')||[];testis.push(t);
+  LS.s('jos_testis',testis);LS.s('jos_pending',pending);
+  toast('✅ Shuhuda imeidhinishwa!','s');renderTs();updateStats();
+}
+function rejectTs(idx){
+  const pending=LS.g('jos_pending')||[];pending.splice(idx,1);LS.s('jos_pending',pending);
+  toast('Shuhuda imekataliwa','i');renderTs();updateStats();
+}
+function deleteTs(idx){
+  const testis=LS.g('jos_testis')||[];testis.splice(idx,1);LS.s('jos_testis',testis);
+  toast('Imefutwa','i');renderTs();updateStats();
+}
+function renderTs(){
+  const pending=LS.g('jos_pending')||[];const testis=LS.g('jos_testis')||[];
+  const pl=document.getElementById('ts-pending');const al=document.getElementById('ts-approved');
+  const pc=document.getElementById('pending-count');if(pc)pc.textContent=pending.length;
+  if(pl){
+    if(!pending.length)pl.innerHTML='<p style="font-size:.7rem;color:rgba(255,255,255,.3)">Bado hakuna zinazosubiri</p>';
+    else pl.innerHTML=pending.map((t,i)=>`
+      <div style="background:rgba(212,175,55,.07);border:1px solid rgba(212,175,55,.22);border-radius:8px;padding:.6rem .75rem">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.35rem;margin-bottom:.28rem">
+          <div><span style="font-size:.72rem;font-weight:700;color:rgba(255,255,255,.88)">${esc(t.name)}</span>${t.phone?`<div style="font-size:.6rem;color:rgba(255,255,255,.38)">${esc(t.phone)}</div>`:''}</div>
+          <div style="display:flex;gap:.25rem;flex-shrink:0"><button class="btn-approve" onclick="approveTs(${i})">✓ OK</button><button class="btn-reject" onclick="rejectTs(${i})">✕</button></div>
+        </div>
+        <p style="font-size:.68rem;color:rgba(255,255,255,.55);font-style:italic">"${esc(t.text.substring(0,100))}"</p>
+      </div>`).join('');
+  }
+  if(al){
+    if(!testis.length)al.innerHTML='<p style="font-size:.7rem;color:rgba(255,255,255,.3)">Bado hakuna</p>';
+    else al.innerHTML=testis.map((t,i)=>`
+      <div style="background:rgba(255,255,255,.04);border-radius:7px;padding:.5rem .72rem;display:flex;justify-content:space-between;align-items:center;gap:.35rem">
+        <span style="font-size:.72rem;font-weight:700;color:rgba(255,255,255,.8)">${esc(t.name)}</span>
+        <button class="btn-reject" onclick="deleteTs(${i})">DEL</button>
+      </div>`).join('');
+  }
+}
+
+/* ── SHARES ── */
+function renderShares(){
+  const log=LS.g('jos_share_log')||[];
+  const list=document.getElementById('shares-list');if(!list)return;
+  if(!log.length){list.innerHTML='<p style="font-size:.7rem;color:rgba(255,255,255,.3)">Bado hakuna shares</p>';return;}
+  // Group by phone
+  const byPhone={};
+  log.forEach(s=>{if(!byPhone[s.phone])byPhone[s.phone]={name:s.name,phone:s.phone,count:0,last:null};byPhone[s.phone].count++;byPhone[s.phone].last=s.time;});
+  const sorted=Object.values(byPhone).sort((a,b)=>b.count-a.count);
+  list.innerHTML=sorted.map(s=>{
+    const pct=Math.min(100,(s.count/100)*100);
+    const milestone=s.count>=100?'🏆 M2 Bure':s.count>=50?'🎁 M1 Bure':`${s.count}/100`;
+    return`<div class="share-item">
+      <div>
+        <div style="font-size:.72rem;font-weight:700;color:rgba(255,255,255,.85)">${esc(s.name||'—')}</div>
+        <div style="font-size:.6rem;color:rgba(255,255,255,.38)">${esc(s.phone)}</div>
+        <div style="height:4px;background:rgba(255,255,255,.1);border-radius:2px;margin-top:.3rem;width:120px"><div style="height:100%;background:linear-gradient(to right,#ffab00,#7fff7f);border-radius:2px;width:${pct}%"></div></div>
+      </div>
+      <div style="text-align:right"><div style="font-size:.75rem;font-weight:800;color:#ffab00">${s.count}</div><div style="font-size:.6rem;color:rgba(255,255,255,.4)">${milestone}</div></div>
+    </div>`;
+  }).join('');
+}
+
+/* ── SETTINGS ── */
+function clearShares(){if(!confirm('Futa shares zote?'))return;LS.d('jos_share_log');LS.d('jos_share_data_v2');loadAll();toast('Shares zimefutwa','i');}
+function clearClients(){if(!confirm('Futa wateja wote?'))return;LS.d('jos_clients');loadAll();toast('Wateja wamefutwa','i');}
+function clearAll(){if(!confirm('HATUA KUBWA! Futa kila kitu kabisa?'))return;if(!confirm('Una uhakika kabisa? Haiwezi kubatilishwa!'))return;localStorage.clear();toast('Kila kitu kimefutwa. Reload page.','w',5000);}
+
+/* ── INIT ── */
+document.getElementById('pwd').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
+
+// Expose
+window.login=login;window.logout=logout;window.switchPanel=switchPanel;
+window.aUploadVid=aUploadVid;window.aUploadImg=aUploadImg;window.aUploadMed=aUploadMed;
+window.delMedia=delMedia;window.saveLink=saveLink;window.aBMedia=aBMedia;
+window.aSendNotif=aSendNotif;window.aSendWA=aSendWA;window.aSendStatus=aSendStatus;
+window.genCode=genCode;window.copyCode=copyCode;window.shareCode=shareCode;window.copyTxt=copyTxt;
+window.aTsMedia=aTsMedia;window.aAddTs=aAddTs;window.approveTs=approveTs;window.rejectTs=rejectTs;window.deleteTs=deleteTs;
+window.clearShares=clearShares;window.clearClients=clearClients;window.clearAll=clearAll;
+</script>
+</body>
+</html>
